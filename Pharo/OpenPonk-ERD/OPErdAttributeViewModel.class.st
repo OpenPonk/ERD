@@ -24,33 +24,18 @@ OPErdAttributeViewModel >> buildEditorForm: aForm [
 	aForm bindCheckbox: 'Key Value' property: #isKey
 ]
 
-{ #category : 'commands' }
+{ #category : 'undo/redo' }
 OPErdAttributeViewModel >> commandForProperty: aSymbol accessor: anAccessor oldValue: anOldValue newValue: aNewValue [
 	"Answer a composite command ensuring mutual exclusion between key, derived, and multivalued attributes."
-	| exclusiveProperties otherProperties composite |
-	exclusiveProperties := #( #isKey #isDerived #isMultivalued ).
-	((exclusiveProperties includes: aSymbol) and: [ aNewValue = true ]) ifFalse: [
-		^ super commandForProperty: aSymbol accessor: anAccessor oldValue: anOldValue newValue: aNewValue ].
-	otherProperties := exclusiveProperties reject: [ :each | each = aSymbol ].
-	composite := OPCompositeCommand new.
-	composite add: (OPPropertyChangeCommand
-		viewModel: self
-		selector: aSymbol
-		accessor: anAccessor
-		oldValue: anOldValue
-		newValue: aNewValue).
-	otherProperties do: [ :eachProperty |
-		| currentPropertyValue |
-		currentPropertyValue := self model perform: eachProperty.
-		currentPropertyValue ifTrue: [
-			composite add: (OPPropertyChangeCommand
-				viewModel: self
-				selector: eachProperty
-				accessor: (OPModelPropertyAccessor on: eachProperty)
-				oldValue: currentPropertyValue
-				newValue: false) ] ].
-	composite commands size = 1 ifTrue: [ ^ composite commands first ].
-	^ composite
+
+	^ OPErdNodeViewModel
+		  mutuallyExclusiveCommandFor: (OPPropertyChangeCommand
+				   viewModel: self
+				   selector: aSymbol
+				   accessor: anAccessor
+				   oldValue: anOldValue
+				   newValue: aNewValue)
+		  exclusiveProperties: #( #isKey #isDerived #isMultivalued )
 ]
 
 { #category : 'validation' }

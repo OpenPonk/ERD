@@ -21,61 +21,56 @@ OPErdNodeController >> canBeTargetFor: aController [
 	^ self canBeSourceFor: aController
 ]
 
-{ #category : 'connecting' }
+{ #category : 'adornments' }
 OPErdNodeController >> createAttributeAdornmentBy: builder [
 
-	builder
-		addIconShape: (RSEllipse new
+	self
+		createConnectedNodeAdornmentBy: builder
+		iconShape: (RSEllipse new
 				 color: Color transparent;
 				 borderColor: Color black;
 				 size: 14;
 				 yourself)
-		action: [ 
-			| tool |
-			(tool := OPNodeCreationTool new)
-				palette: self diagramController editor palette;
-				factory: [ OPErdAttributeController new ];
-				whenCreated: [ :ctrl | 
-					| t2 |
-					t2 := OPConnectionCreationTool new
-						      palette: self diagramController editor palette;
-						      factory: [ OPErdTransitionController new ].
-					self diagramController editor palette selectTool: t2.
-					t2
-						selectedControllers: { self };
-						selectedControllers: { ctrl }.
-					self diagramController editor palette selectedTool 
-						selectedControllers: { ctrl } ].
-			self diagramController editor palette selectTool: tool ]
+		nodeControllerFactory: [ OPErdAttributeController new ]
 ]
 
-{ #category : 'connecting' }
+{ #category : 'adornments' }
+OPErdNodeController >> createConnectedNodeAdornmentBy: builder iconShape: anIconShape nodeControllerFactory: aFactoryBlock [
+
+	builder addIconShape: anIconShape action: [
+			| creationTool |
+			(creationTool := OPNodeCreationTool new)
+				palette: self diagramController editor palette;
+				factory: aFactoryBlock;
+				whenCreated: [ :createdController |
+						| connectionTool |
+						connectionTool := OPConnectionCreationTool new
+							                  palette: self diagramController editor palette;
+							                  factory: [ OPErdTransitionController new ].
+						self diagramController editor palette selectTool: connectionTool.
+						connectionTool
+							selectedControllers: { self };
+							selectedControllers: { createdController }.
+						self diagramController editor palette selectedTool selectedControllers: { createdController } ].
+			self diagramController editor palette selectTool: creationTool ]
+]
+
+{ #category : 'adornments' }
 OPErdNodeController >> createRelationAdornmentBy: builder [
 
-	builder
-		addIconShape: (RSPolygon new
+	self
+		createConnectedNodeAdornmentBy: builder
+		iconShape: (RSPolygon new
 				 color: Color transparent;
 				 borderColor: Color black;
-				 points: { 0@2. 3@0. 0@(-2). -3@0. };
+				 points: {
+						 (0 @ 2).
+						 (3 @ 0).
+						 (0 @ -2).
+						 (-3 @ 0) };
 				 size: 14;
 				 yourself)
-		action: [ 
-			| tool |
-			(tool := OPNodeCreationTool new)
-				palette: self diagramController editor palette;
-				factory: [ OPErdRelationController new ];
-				whenCreated: [ :ctrl | 
-					| t2 |
-					t2 := OPConnectionCreationTool new
-						      palette: self diagramController editor palette;
-						      factory: [ OPErdTransitionController new ].
-					self diagramController editor palette selectTool: t2.
-					t2
-						selectedControllers: { self };
-						selectedControllers: { ctrl }.
-					self diagramController editor palette selectedTool 
-						selectedControllers: { ctrl } ].
-			self diagramController editor palette selectTool: tool ]
+		nodeControllerFactory: [ OPErdRelationController new ]
 ]
 
 { #category : 'connecting' }
