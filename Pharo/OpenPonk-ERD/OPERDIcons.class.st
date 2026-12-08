@@ -77,7 +77,7 @@ OPERDIcons class >> opErdDiagramIcon [
 OPERDIcons class >> opErdDiagramIconContents [
 	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAAA0AAAAPCAYAAAA/I0V3AAAAZElEQVQoU2NkAILDhw//t7W1BTHxAqA6BqA6Rkaoqv8REREMK1asgPExNAPl/wPlQeIITSAOEP/HYxVMHkMTIReCDEXVBPUbI4hG1w3yC9Qlo34aavEES4y4kgRSooZELqmpHAChnlsQd9dJfgAAAABJRU5ErkJggg=='
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAR0lEQVR4XmOAgcOHD/8HUgQxVB1W8D8iIgKnJAhA5XEbgETjwgzEGEAI4DcA5kcQjY4JGjDyw2DkhwGhjIKW4fBKkp0byQIAAO2bqqm2eRIAAAAASUVORK5CYII='
 ]
 
 { #category : 'private - contents' }

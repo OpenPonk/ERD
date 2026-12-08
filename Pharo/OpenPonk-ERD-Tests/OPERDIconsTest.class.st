@@ -98,6 +98,12 @@ OPERDIconsTest >> testAllIconsCachePerThemeAndAdaptInDarkThemes [
 ]
 
 { #category : 'tests' }
+OPERDIconsTest >> testDiagramIconHasStandard16x16Extent [
+
+	self assert: OPERDIcons opErdDiagramIcon extent equals: 16 @ 16
+]
+
+{ #category : 'tests' }
 OPERDIconsTest >> testInheritsFromOPIconsAndResolvesThroughIconProvider [
 
 	| expectedSelectors provider |
