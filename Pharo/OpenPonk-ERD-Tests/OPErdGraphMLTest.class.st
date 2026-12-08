@@ -586,12 +586,13 @@ OPErdGraphMLTest >> testImportIntoTargetModelFromStringAndMemoryFilePopulatesPos
 { #category : 'tests' }
 OPErdGraphMLTest >> testImportToModelInEditorUsesGraphMLFilterAndAppliesDefaultLayoutWhenUnpositioned [
 
-	| sourceModel memoryFile targetModel mockOpenDialog capturedTitle capturedExtensions capturedFilterName capturedOkAction openCalled mockEditor mockWorkbench mockProjectTree mockDiagramController mockLayouter refreshedAll showedAll appliedLayout capturedNotifications |
+	| sourceModel memoryFile targetModel mockOpenDialog capturedApplication capturedTitle capturedExtensions capturedFilterName capturedOkAction openCalled mockEditor mockWorkbench mockProjectTree mockDiagramController mockLayouter refreshedAll showedAll appliedLayout capturedNotifications |
 	sourceModel := OPErdExamples exampleUniversityERD.
 	memoryFile := FileSystem memory root / 'import-dialog.graphml'.
 	memoryFile writeStreamDo: [ :stream | stream nextPutAll: (graphML export: sourceModel) ].
 	targetModel := OPErd new name: 'Initial Target'.
 
+	capturedApplication := nil.
 	capturedTitle := nil.
 	capturedExtensions := nil.
 	capturedFilterName := nil.
@@ -599,7 +600,9 @@ OPErdGraphMLTest >> testImportToModelInEditorUsesGraphMLFilterAndAppliesDefaultL
 	openCalled := false.
 	capturedNotifications := OrderedCollection new.
 	mockOpenDialog := Mock new.
-	StOpenFilePresenter stub new willReturn: mockOpenDialog.
+	(StOpenFilePresenter stub newApplication: Any) will: [ :anApplication |
+			capturedApplication := anApplication.
+			mockOpenDialog ].
 	(mockOpenDialog stub title: Any) will: [ :dialogTitle | capturedTitle := dialogTitle ].
 	(mockOpenDialog stub extensions: Any named: Any) will: [ :extensions :filterName |
 			capturedExtensions := extensions.
@@ -625,6 +628,7 @@ OPErdGraphMLTest >> testImportToModelInEditorUsesGraphMLFilterAndAppliesDefaultL
 
 	OPErdGraphML importToModel: targetModel inEditor: mockEditor.
 
+	self assert: capturedApplication identicalTo: OPApplication current.
 	self assert: openCalled description: 'importToModel:inEditor: must open the file dialog'.
 	self assert: capturedTitle equals: 'Choose a GraphML file to import from'.
 	self assert: capturedExtensions equals: #( graphml xml ).

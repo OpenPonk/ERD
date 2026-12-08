@@ -23,11 +23,11 @@ OPErdExtensionsShape >> attachedShapes [
 OPErdExtensionsShape >> renderBasicShape [
 
 	^ RSEllipse new
-		width: 42;
-		height: 42;
-		color: Color white;
-		border: (RSBorder new
-				   color: Color black;
+		  width: 42;
+		  height: 42;
+		  color: self diagramTheme surfaceColor;
+		  border: (RSBorder new
+				   color: self diagramTheme inkColor;
 				   width: 1.5;
 				   yourself);
 		  yourself
@@ -39,7 +39,7 @@ OPErdExtensionsShape >> renderShapeDetails [
 	super renderShapeDetails.
 
 	label := RSLabel new
-		         color: Color black;
+		         color: self diagramTheme textColor;
 		         height: self roassalShape height / 4;
 		         width: self roassalShape width;
 		         fontSize: self roassalShape height / 4;
@@ -55,6 +55,12 @@ OPErdExtensionsShape >> renderShapeDetails [
 OPErdExtensionsShape >> updateDetails [
 
 	self updateLabel
+]
+
+{ #category : 'rendering' }
+OPErdExtensionsShape >> updateDetailsFromTheme [
+
+	label color: self diagramTheme textColor
 ]
 
 { #category : 'updating' }

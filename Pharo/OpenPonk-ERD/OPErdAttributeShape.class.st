@@ -7,7 +7,6 @@ Class {
 	#superclass : 'OPErdAbstractNodeShape',
 	#instVars : [
 		'label',
-		'border',
 		'innerEllipse'
 	],
 	#category : 'OpenPonk-ERD-DiagramElements',
@@ -15,12 +14,19 @@ Class {
 	#tag : 'DiagramElements'
 }
 
+{ #category : 'updating' }
+OPErdAttributeShape >> applyDerivedDashTo: aBorder [
+
+	self modelElement isDerived
+		ifTrue: [ aBorder dashArray: #( 6 4 ) ]
+		ifFalse: [ aBorder style: nil ]
+]
+
 { #category : 'accessing' }
 OPErdAttributeShape >> attachedShapes [
 
 	^ {
 		  label.
-		  border.
 		  innerEllipse }
 ]
 
@@ -30,12 +36,12 @@ OPErdAttributeShape >> renderBasicShape [
 	^ RSEllipse new
 		  radius: 20;
 		  width: 70;
-		  color: Color white;
+		  color: self diagramTheme surfaceColor;
 		  border: (RSBorder new
-				   color: Color black;
+				   color: self diagramTheme inkColor;
 				   width: 1.5;
 				   yourself);
-		  yourself.
+		  yourself
 ]
 
 { #category : 'rendering' }
@@ -44,24 +50,12 @@ OPErdAttributeShape >> renderShapeDetails [
 	super renderShapeDetails.
 
 	label := RSLabel new
-		         color: Color black;
+		         color: self diagramTheme textColor;
 		         height: 11;
 		         width: 10;
 		         model: self;
 		         yourself.
 	RSLocation new stick: label on: self roassalShape.
-	border := RSEllipse new
-		          radius: self roassalShape radius;
-		          width: self roassalShape width;
-		          height: self roassalShape height;
-		          color: Color transparent;
-		          border: (RSBorder new
-				           dashArray: #( 10 10 );
-				           width: 1.5;
-				           yourself);
-		          model: self;
-		          yourself.
-	RSLocation new stick: border on: self roassalShape.
 	innerEllipse := RSEllipse new
 		                radius: self roassalShape radius - 3;
 		                width: self roassalShape width - 7;
@@ -74,25 +68,36 @@ OPErdAttributeShape >> renderShapeDetails [
 		                yourself.
 	RSLocation new stick: innerEllipse on: self roassalShape.
 	self canvas
-		add: border;
 		add: label;
 		add: innerEllipse
 ]
 
-{ #category : 'update' }
-OPErdAttributeShape >> updateBorder [
-	border 	
-		radius: (self roassalShape radius);
-		height: (self roassalShape height);
-		width: (self roassalShape width).
+{ #category : 'updating' }
+OPErdAttributeShape >> updateDerivedBorder [
+
+	self applyDerivedDashTo: self roassalShape border.
+	self roassalShape propertyAt: OPRSSelectable ifPresent: [ :selectable |
+			| key |
+			key := selectable copyKey , 'border'.
+			self roassalShape properties
+				at: key
+				ifPresent: [ :savedBorders | savedBorders do: [ :eachBorder | self applyDerivedDashTo: eachBorder ] ] ]
 ]
 
 { #category : 'updating' }
 OPErdAttributeShape >> updateDetails [
 
-	self updateBorder.
 	self updateInnerEllipse.
 	self updateLabel
+]
+
+{ #category : 'rendering' }
+OPErdAttributeShape >> updateDetailsFromTheme [
+
+	label color: self diagramTheme textColor.
+	innerEllipse borderColor: (self modelElement isMultivalued
+			 ifTrue: [ self diagramTheme inkColor ]
+			 ifFalse: [ Color transparent ])
 ]
 
 { #category : 'updating' }
@@ -115,17 +120,15 @@ OPErdAttributeShape >> updateRenderFromModel [
 
 	label text: self modelElement name.
 	"Derived Attribute - Dashed Border"
-	border borderColor: (self modelElement isDerived 
-			 ifTrue: [ Color white ]
-			 ifFalse: [ Color transparent ]).
+	self updateDerivedBorder.
 	"Multivalued Attribute - Doubled Border"
-	innerEllipse borderColor: (self modelElement isMultivalued 
-			 ifTrue: [ Color black ]
+	innerEllipse borderColor: (self modelElement isMultivalued
+			 ifTrue: [ self diagramTheme inkColor ]
 			 ifFalse: [ Color transparent ]).
 	"Key Attribute - Corresponding Label underlined"
-	(self modelElement isKey
+	self modelElement isKey
 		ifTrue: [ label underline ]
-		ifFalse: [ label normal ]).
+		ifFalse: [ label normal ].
 	self updateDetails.
 	super updateRenderFromModel.
 	roassalShape signalUpdate

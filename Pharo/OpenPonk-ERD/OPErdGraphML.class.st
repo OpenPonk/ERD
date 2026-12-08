@@ -32,7 +32,7 @@ OPErdGraphML class >> exportPackage: aModel [
 OPErdGraphML class >> importToModel: aModel inEditor: anEditor [
 	"Imports GraphML model data into aModel and refreshes the diagram controller and layout in anEditor."
 
-	StOpenFilePresenter new
+	(StOpenFilePresenter newApplication: OPApplication current)
 		title: 'Choose a GraphML file to import from';
 		okAction: [ :file |
 				self new import: file into: aModel.

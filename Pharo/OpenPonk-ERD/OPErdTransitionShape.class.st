@@ -29,6 +29,8 @@ OPErdTransitionShape >> createOwnedElementsWithoutController [
 { #category : 'rendering' }
 OPErdTransitionShape >> inheritanceMarker [
 
+	| inkColor |
+	inkColor := self diagramTheme inkColor.
 	^ RSMarker new
 		  shape: (RSPolygon new
 				   points: {
@@ -43,9 +45,9 @@ OPErdTransitionShape >> inheritanceMarker [
 						   (9 @ 0).
 						   (9 @ -10) };
 				   border: (RSBorder new
-						    color: Color black;
+						    color: inkColor;
 						    width: 1);
-				   color: Color black;
+				   color: inkColor;
 				   cornerRadii: 10;
 				   yourself);
 		  offsetRatio: 0.45;
@@ -65,13 +67,14 @@ OPErdTransitionShape >> inheritanceMarkerNil [
 
 { #category : 'rendering' }
 OPErdTransitionShape >> renderBasicShape [
+
 	^ (self source = self target
 		   ifTrue: [ OPRSBezier ]
 		   ifFalse: [ OPRSPolyline ]) new
 		  attachPoint: (RSBorderAttachPoint new offset: 3);
 		  controlPointsController: OPRSDraggableCPController new;
 		  addInteraction: OPRSDraggableControlPoints;
-		  color: Color black;
+		  color: self diagramTheme inkColor;
 		  from: self source roassalShape;
 		  to: self target roassalShape;
 		  yourself
@@ -103,10 +106,10 @@ OPErdTransitionShape >> total [
 { #category : 'rendering' }
 OPErdTransitionShape >> updateRenderFromModel [
 
-	total color: (self modelElement isTotal 
-			 ifTrue: [ Color black ]
+	total color: (self modelElement isTotal
+			 ifTrue: [ self diagramTheme inkColor ]
 			 ifFalse: [ Color transparent ]).
-	self roassalShape markerEnd: (self modelElement isInheritance 
+	self roassalShape markerEnd: (self modelElement isInheritance
 			 ifTrue: [ self inheritanceMarker ]
 			 ifFalse: [ self inheritanceMarkerNil ]).
 	total basicTranslateBy: 2.
@@ -114,4 +117,31 @@ OPErdTransitionShape >> updateRenderFromModel [
 	total update.
 	super updateRenderFromModel.
 	roassalShape signalUpdate
+]
+
+{ #category : 'rendering' }
+OPErdTransitionShape >> updateRenderFromTheme [
+
+	self isRendered ifFalse: [ ^ self ].
+	self updateStrokeColorFromTheme.
+	total color: (self modelElement isTotal
+			 ifTrue: [ self diagramTheme inkColor ]
+			 ifFalse: [ Color transparent ]).
+	self modelElement isInheritance ifTrue: [ self roassalShape markerEnd: self inheritanceMarker ].
+	super updateRenderFromTheme.
+	self roassalShape signalUpdate.
+	total signalUpdate
+]
+
+{ #category : 'rendering' }
+OPErdTransitionShape >> updateStrokeColorFromTheme [
+
+	self roassalShape propertyAt: OPRSSelectable ifPresent: [ :selectable |
+			| key |
+			key := selectable copyKey , 'color'.
+			self roassalShape properties at: key ifPresent: [
+					self roassalShape properties at: key put: (OrderedCollection with: self diagramTheme inkColor).
+					self roassalShape color: self diagramTheme selectionColor.
+					^ self ] ].
+	self roassalShape color: self diagramTheme inkColor
 ]

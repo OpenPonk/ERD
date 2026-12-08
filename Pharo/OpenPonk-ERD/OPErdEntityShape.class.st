@@ -24,15 +24,16 @@ OPErdEntityShape >> attachedShapes [
 
 { #category : 'rendering' }
 OPErdEntityShape >> renderBasicShape [
+
 	^ RSBox new
-		height: 50;
-		width: 70;
-		color: Color white;
-		border: (RSBorder new
-				   color: Color black;
+		  height: 50;
+		  width: 70;
+		  color: self diagramTheme surfaceColor;
+		  border: (RSBorder new
+				   color: self diagramTheme inkColor;
 				   width: 1.5;
 				   yourself);
-		yourself
+		  yourself
 ]
 
 { #category : 'rendering' }
@@ -40,7 +41,7 @@ OPErdEntityShape >> renderShapeDetails [
 
 	super renderShapeDetails.
 	label := RSLabel new
-		         color: Color black;
+		         color: self diagramTheme textColor;
 		         height: 11;
 		         model: self;
 		         yourself.
@@ -66,15 +67,24 @@ OPErdEntityShape >> renderShapeDetails [
 ]
 
 { #category : 'rendering' }
+OPErdEntityShape >> updateDetailsFromTheme [
+
+	label color: self diagramTheme textColor.
+	weak borderColor: (self modelElement isWeak
+			 ifTrue: [ self diagramTheme inkColor ]
+			 ifFalse: [ Color transparent ])
+]
+
+{ #category : 'rendering' }
 OPErdEntityShape >> updateRenderFromModel [
 
 	label text: self modelElement name.
 	weak borderColor: (self modelElement isWeak
-			 ifTrue: [ Color black ]
+			 ifTrue: [ self diagramTheme inkColor ]
 			 ifFalse: [ Color transparent ]).
-	weak height: (self roassalShape height - 7).
-	weak width: (self roassalShape width - 7).
-	self roassalShape width: (self roassalShape height * 1.4).
+	weak height: self roassalShape height - 7.
+	weak width: self roassalShape width - 7.
+	self roassalShape width: self roassalShape height * 1.4.
 	super updateRenderFromModel.
 	roassalShape signalUpdate
 ]

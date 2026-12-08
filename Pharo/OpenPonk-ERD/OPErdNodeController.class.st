@@ -28,7 +28,7 @@ OPErdNodeController >> createAttributeAdornmentBy: builder [
 		createConnectedNodeAdornmentBy: builder
 		iconShape: (RSEllipse new
 				 color: Color transparent;
-				 borderColor: Color black;
+				 borderColor: self diagramElement diagramTheme inkColor;
 				 size: 14;
 				 yourself)
 		nodeControllerFactory: [ OPErdAttributeController new ]
@@ -62,7 +62,7 @@ OPErdNodeController >> createRelationAdornmentBy: builder [
 		createConnectedNodeAdornmentBy: builder
 		iconShape: (RSPolygon new
 				 color: Color transparent;
-				 borderColor: Color black;
+				 borderColor: self diagramElement diagramTheme inkColor;
 				 points: {
 						 (0 @ 2).
 						 (3 @ 0).
@@ -78,17 +78,17 @@ OPErdNodeController >> createTransitionAdornmentBy: builder [
 
 	builder
 		addIconShape: (RSSVGPath new
-				 color: Color black;
+				 color: self diagramElement diagramTheme inkColor;
 				 svgPath: 'M-6.3,7 L4,-3.3 L4,2 L7,-7 L-2,-4 L3.3,-4 L-7,6.3 z';
 				 size: 14;
 				 yourself)
-		action: [ 
-			| tool |
-			(tool := OPConnectionCreationTool new)
-				palette: self diagramController editor palette;
-				factory: [ OPErdTransitionController new ].
-			self diagramController editor palette selectTool: tool.
-			tool selectedControllers: { self } ]
+		action: [
+				| tool |
+				(tool := OPConnectionCreationTool new)
+					palette: self diagramController editor palette;
+					factory: [ OPErdTransitionController new ].
+				self diagramController editor palette selectTool: tool.
+				tool selectedControllers: { self } ]
 ]
 
 { #category : 'construction' }

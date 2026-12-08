@@ -6,7 +6,8 @@ Class {
 	#name : 'OPErdAbstractNodeShape',
 	#superclass : 'OPBoundNode',
 	#instVars : [
-		'adornmentCreationBlock'
+		'adornmentCreationBlock',
+		'adornmentBuilder'
 	],
 	#category : 'OpenPonk-ERD-DiagramElements',
 	#package : 'OpenPonk-ERD',
@@ -17,6 +18,37 @@ Class {
 OPErdAbstractNodeShape >> adornmentCreationBlock: aBlock [
 
 	adornmentCreationBlock := aBlock
+]
+
+{ #category : 'interactions' }
+OPErdAbstractNodeShape >> configuredAdornmentBuilder [
+
+	| builder |
+	builder := OPRSAdornmentBuilder new.
+	builder horizontalLocation
+		outer;
+		right.
+	builder verticalLocation
+		inner;
+		top.
+	builder directionDown.
+	adornmentCreationBlock value: builder.
+	^ builder
+]
+
+{ #category : 'interactions' }
+OPErdAbstractNodeShape >> hideAdornments [
+
+	adornmentBuilder ifNil: [ ^ self ].
+	adornmentBuilder hide.
+	adornmentBuilder := nil
+]
+
+{ #category : 'removing' }
+OPErdAbstractNodeShape >> removeRender [
+
+	self hideAdornments.
+	super removeRender
 ]
 
 { #category : 'rendering' }
@@ -36,15 +68,9 @@ OPErdAbstractNodeShape >> selectableInteraction [
 	| selectableInteraction |
 	selectableInteraction := OPRSSelectable highlightBorderColorBlue.
 	adornmentCreationBlock ifNil: [ ^ selectableInteraction ].
-	selectableInteraction highlightAdornments: [ :builder |
-		builder horizontalLocation
-			outer;
-			right.
-		builder verticalLocation
-			inner;
-			top.
-		builder directionDown.
-		adornmentCreationBlock value: builder ].
+	selectableInteraction
+		when: RSHighlightEvent do: [ :event | self showAdornmentsOn: event shape ] for: self;
+		when: RSUnHighlightEvent do: [ self hideAdornments ] for: self.
 	^ selectableInteraction
 ]
 
@@ -52,4 +78,43 @@ OPErdAbstractNodeShape >> selectableInteraction [
 OPErdAbstractNodeShape >> shouldBeResizableByUser [
 
 	^ true
+]
+
+{ #category : 'interactions' }
+OPErdAbstractNodeShape >> showAdornmentsOn: aShape [
+
+	self hideAdornments.
+	adornmentBuilder := self configuredAdornmentBuilder.
+	adornmentBuilder showOn: aShape
+]
+
+{ #category : 'rendering' }
+OPErdAbstractNodeShape >> updateBorderColorFromTheme [
+
+	self roassalShape propertyAt: OPRSSelectable ifPresent: [ :selectable |
+			| key |
+			key := selectable copyKey , 'border'.
+			self roassalShape properties at: key ifPresent: [ :savedBorders |
+					savedBorders do: [ :eachBorder | eachBorder color: self diagramTheme inkColor ].
+					self roassalShape borderColor: self diagramTheme selectionColor.
+					^ self ] ].
+	self roassalShape borderColor: self diagramTheme inkColor
+]
+
+{ #category : 'rendering' }
+OPErdAbstractNodeShape >> updateDetailsFromTheme [
+
+	self subclassResponsibility
+]
+
+{ #category : 'rendering' }
+OPErdAbstractNodeShape >> updateRenderFromTheme [
+
+	self isRendered ifFalse: [ ^ self ].
+	self roassalShape color: self diagramTheme surfaceColor.
+	self updateBorderColorFromTheme.
+	self updateDetailsFromTheme.
+	adornmentBuilder ifNotNil: [ self showAdornmentsOn: self roassalShape ].
+	super updateRenderFromTheme.
+	self roassalShape signalUpdate
 ]

@@ -65,7 +65,7 @@ OPErdTransitionShapeTest >> testRenderStylesForRegularTotalAndInheritance [
 
 	transitionModel beTotal.
 	transitionShape updateRenderFromModel.
-	self assert: transitionShape total color equals: Color black.
+	self assert: transitionShape total color equals: transitionShape diagramTheme inkColor.
 	self assert: transitionShape roassalShape markerEnd shape points size equals: 1.
 
 	transitionModel
