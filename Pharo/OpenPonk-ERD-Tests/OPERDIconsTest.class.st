@@ -98,6 +98,28 @@ OPERDIconsTest >> testAllIconsCachePerThemeAndAdaptInDarkThemes [
 ]
 
 { #category : 'tests' }
+OPERDIconsTest >> testAllIconsHaveNoOpaqueLightGrayMattePixels [
+
+	OPIconThemeAdapter useUITheme: PharoLightTheme new during: [
+			OPIcons resetIcons.
+			OPERDIcons iconSelectors do: [ :selector |
+					| form32 bits opaqueLightCount |
+					form32 := ((OPERDIcons perform: selector) asFormOfDepth: 32) deepCopy.
+					form32 unhibernate.
+					bits := form32 bits.
+					opaqueLightCount := 0.
+					1 to: bits size do: [ :index |
+							| pixel alpha luminance |
+							pixel := bits at: index.
+							alpha := pixel bitShift: -24.
+							alpha >= 220 ifTrue: [
+									luminance := ((pixel bitShift: -16) bitAnd: 255) * 0.299 + (((pixel bitShift: -8) bitAnd: 255) * 0.587)
+									             + ((pixel bitAnd: 255) * 0.114) / 255.0.
+									luminance > 0.55 ifTrue: [ opaqueLightCount := opaqueLightCount + 1 ] ] ].
+					self assert: opaqueLightCount equals: 0 ] ]
+]
+
+{ #category : 'tests' }
 OPERDIconsTest >> testDiagramIconHasStandard16x16Extent [
 
 	self assert: OPERDIcons opErdDiagramIcon extent equals: 16 @ 16

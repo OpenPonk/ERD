@@ -24,9 +24,8 @@ OPERDIcons class >> opErdAttributeIcon [
 
 { #category : 'private - contents' }
 OPERDIcons class >> opErdConnectionContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAkElEQVQ4T9WTYQ7AEAyFS+xY7uGI7uFYE10tIWXFMr/mD6H9vPeCgs2hNvthCXDOofceaAaaH/VTQGkuKiXISgEKFpueGQDPGOEwJtdkUKnlazkDJl1qQm5lpKC5pVOQXdXzaQYpJdRa9xaaWFYhluJeUYX8ABBCQGttliyq5ZvSo7m9EgQIsgR8+ldvQxzCL11EMRHXXN1rAAAAAElFTkSuQmCC'
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQklEQVR4XmMYEmA5EP+H0mRr/k+uIf+xYJI0MyOxGbCwCTqdAYcBy4mxnRQ+TsBIqgZiXTTEDLAh1oD/eLDN4M1pABH9IkmY1sVPAAAAAElFTkSuQmCC'
 ]
 
 { #category : 'accessing - icons' }
@@ -75,16 +74,14 @@ OPERDIcons class >> opErdDiagramIcon [
 
 { #category : 'private - contents' }
 OPERDIcons class >> opErdDiagramIconContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAR0lEQVR4XmOAgcOHD/8HUgQxVB1W8D8iIgKnJAhA5XEbgETjwgzEGEAI4DcA5kcQjY4JGjDyw2DkhwGhjIKW4fBKkp0byQIAAO2bqqm2eRIAAAAASUVORK5CYII='
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQ0lEQVR4XmNAAjZA/J8IbMOAA4AklzPgB8uh6nAawEDAdgZiDCAECBpgg0SjY4IGjPwwGPlhgDejoGU4vJJk50ayAAADUkpKKuSg2AAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'private - contents' }
 OPERDIcons class >> opErdDisjointExtensionContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA2ElEQVQ4T2NkQAOHDx/+b2trGwUUjgFiG6j0ESC9BCi3DCjHiKwFhQPVDJI/CcQLgHgGVHEGkE4AYnOgGgZkQ+AGIGnORNKI7kCQQdORDQEbgKTZE8jdga4Lje8B5G+HGcJIpM3/gZqQvQt3CUgwEojzgdgCj83oBoCUngDiiSADtgLxZjz+BinGZgDIFb4gAz4CMT+67Uheg0mhxBhU8CNOA0C2IoU2NheAzAAbgMsLhAyAewFrIBLhBUggEhmNOBMU5QkJZjSRLsGelLEYQnpmQjOE6OwMAF52f59jtcBbAAAAAElFTkSuQmCC'
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAiElEQVR4Xq1TwQ3AIAhkMAdwBTdgwe7QdZyAokHSNAWsleQ+xDs4QHiJxCiMg1EFh+QSBNEeEONk4C2PkiNPZJDRKYCWyCBniCM/RWYqk9dJEX/wQQCE07h9wrgggMLta/KGSoaAcqtTNTkdKNeyEAmoBWuIkQUd4swaw4P6dUhbTnnLZ1r6zhdq/0BcNEqiHwAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'accessing - icons' }
@@ -108,9 +105,8 @@ OPERDIcons class >> opErdEntityIcon [
 
 { #category : 'private - contents' }
 OPERDIcons class >> opErdIdentifyingRelationContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAAB8AAAAPCAYAAAAceBSiAAAAmElEQVQ4T8VVQQ7AIAib8f9PNm4aTTZXKOBBjxPaUmCma+/UkZ4iMKGkh2glDYnwkjMSdv8xyEqOQOe3CfjGMolg5BrpmuuJ7YJ/5KWUmnMOVwPmoWFBJ7bVK1NOnUC2tyQkirVo1UFxJECqeqdi1FOE5xHhicUDJ1R0ZNVQH+GWjEDTflttl1p75PfqdUJ9b7zrE3m8xJwbwnkrEEJ0QxwAAAAASUVORK5CYII='
+	^ 'iVBORw0KGgoAAAANSUhEUgAAAB8AAAAPCAYAAAAceBSiAAAAUElEQVR4XmOgEPyHYroCdEvp4ghCltDEEdgM/Y+Gqe4IUgymiiOYKDSIbL3UDEKyzPpPpBgxlpNlzoAE+4AnuEGT1QZFITMoitdBUbFQBQAATMZPs2A6jLMAAAAASUVORK5CYII='
 ]
 
 { #category : 'accessing - icons' }
@@ -121,9 +117,8 @@ OPERDIcons class >> opErdIdentifyingRelationIcon [
 
 { #category : 'private - contents' }
 OPERDIcons class >> opErdInheritanceConnectionContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAmElEQVQ4T6WT0Q3AIAhEMbFjuYcjuodj1YRKEwxalCb0x8bCuzuxAZxPcPaDCcg5YykF+gp9/dQfAdzMLjWI5QCViFPPCYB3a3DFSDUE4lr5rp+BsK41oYyyczCpLA4o1fj+5wxkhBW8H2OtFVNKpDYB+j70/SG8deAGkLSAvNNc1dne8TYrE5nqZQTt0shiNa41BfNfcwMeWE9CEfoVJdAAAAAASUVORK5CYII='
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAATElEQVR4XmMYEmA5EP+H0mRr/k+uIf+xYJI0MyOxGbCwCTqdAYcBy4mxnRQ+QYP+k6oRBGxwGGBDNwOQDflPjmZcMUJSoiErAdEXAAC41CzWHMsf5QAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'accessing - icons' }
@@ -160,9 +155,8 @@ OPERDIcons class >> opErdMultivaluedAttributeIcon [
 
 { #category : 'private - contents' }
 OPERDIcons class >> opErdOverlappingExtensionContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA1klEQVQ4T2NkQAOHDx/+b2trGwUUjgFiG6j0ESC9BCi3DCjHiKwFhQPVDJI/CcQLgHgGVHEGkE4AYnOgGgZkQ+AGIGnORNKI7kCQQdORDQEbgKTZE8jdga4Lje8B5G+HGcKIy2YkcZAFKM4GGgB3CcgFkUCcD8QWMJtgmiMiIsBCK1aswGbICaDURJABW4F4M8zfMM3ItmITg7rCF2TARyDmR/Lnf5DNQFtRYggo9h/kEiBAFv9IFQMo9gJlgUiNaKQsIaHHPZBPelLGYgjpmQnNEKKzMwCmtLifzTv4KwAAAABJRU5ErkJggg=='
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAgklEQVR4Xq1TwQ0AIQhzMAdwBTdgMydwB9dxAo8zJfEManLYpJ/GFhR0CjwzMjOzghmadwe8BxqzMGnQCVrbhYiZNgVoFSLm4M4Ic8iqsuhaxU8nEffTzAnUQgq8/YVJMfuDRvD2MY2QyjOkkxH1SoD5CuZHNI/RvEhXVvnKZ/r1nR+26EthgMoUdAAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'accessing - icons' }
@@ -186,9 +180,8 @@ OPERDIcons class >> opErdRelationIcon [
 
 { #category : 'private - contents' }
 OPERDIcons class >> opErdTotalConnectionContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAlklEQVQ4T7WT2w3AIAhF0dix3MMR3cOxaqTSRIMVH01Tf/gQDvdCUPDxqY/1sAQ459B7DzlCjl3+FFCKi0oJslKAgsWmZgbAM0Y4jCEG5RGMx5stAph0qRC5lZGC0o2aSJ3r/3QGKSXUWj8tNGNZDXGkoEL+BYQQ0Fq7bUHaeZHarY9/7J4D34w4g5kCyHYg23l3CzvSLjyaOBHbix1rAAAAAElFTkSuQmCC'
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAS0lEQVR4XmMYEmA5EP+H0mRr/k+uIf+xYJI0MyNpQqeJcjoDDno5MbYz4LGZaK8wkup0fK4ZGANsSDHgPx5MkRcYqOGC/1DvUB8AALpRMjlBJid1AAAAAElFTkSuQmCC'
 ]
 
 { #category : 'accessing - icons' }
@@ -199,9 +192,8 @@ OPERDIcons class >> opErdTotalConnectionIcon [
 
 { #category : 'private - contents' }
 OPERDIcons class >> opErdUnionExtensionContents [
-	"Private - Method generated with the content of the file File @ /home/peter/prog/dynacase/icons/dcFsmTransition.png"
 
-	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAA4UlEQVQ4T6WTMQ4CIRBFlxN4HC2k18IDaCws3cqzWGlpYbyAMdpjocfZE6x/Nix+RogYSX7IwPy3zMCaSg3nXGutXWB5CY399h3zEXsn7Bm2RIE3y/4TOkB7n7zGvIKGyKkYEgBkrsmoDyigHUM6AJmnCG/apeIJ4msPMZkvt0iKykPMa+EkkjSHNtCIvvQNIKkPaCuAC3RWdZcA5BQzATTQQNVZAhBLkwVwp6lPui8d4KOE3iAQGbh3uano/rEcSkg1ka82ZX43sfABZR/U/w+pRxeeJP2UE5DffyYFKf6dXxo8i5/mcinpAAAAAElFTkSuQmCC'
+	^ 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAjklEQVR4Xq2T0Q3AIAhEGYwBXMENWNAduo4TUDRoTAPaWknuh/SeBU8wCkVRlERZlbSHsKjyAYsuEQ190h7PIM1MkwPIgzRzgHWFJ8Q6mQ0je38SdT74AAD1FG/dMG0ASL31mmAD0L0eAI0lmwBrBBwg6FxdH8Fa4gjxwtOX+CZAy0D9CtKRKB95TFvP+QZdQ0JLGxA8ogAAAABJRU5ErkJggg=='
 ]
 
 { #category : 'accessing - icons' }
