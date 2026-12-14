@@ -150,3 +150,62 @@ OPErdControllerTest >> testInitializePalette [
 			self assert: palette selectedTool class identicalTo: eachSpec second.
 			self assert: (palette selectedTool instVarNamed: #factory) value class identicalTo: eachSpec third ]
 ]
+
+{ #category : 'tests' }
+OPErdControllerTest >> testInitializePaletteUsesWidePaletteIconsWhileViewModelsUseSquareIcons [
+
+	| palette entries wideSpecs squareLabels |
+	palette := OPPalette new.
+	controller initializePalette: palette.
+	entries := palette items select: [ :eachItem | eachItem isKindOf: OPPaletteEntry ].
+
+	wideSpecs := {
+		             ('Regular Entity' -> #opErdEntityPaletteIcon).
+		             ('Weak Entity' -> #opErdWeakEntityPaletteIcon).
+		             ('Regular Relation' -> #opErdRelationPaletteIcon).
+		             ('Identifying Relation' -> #opErdIdentifyingRelationPaletteIcon).
+		             ('Regular Attribute' -> #opErdAttributePaletteIcon).
+		             ('Derived Attribute' -> #opErdDerivedAttributePaletteIcon).
+		             ('Multivalued Attribute' -> #opErdMultivaluedAttributePaletteIcon).
+		             ('Key Attribute' -> #opErdKeyAttributePaletteIcon) }.
+	wideSpecs do: [ :eachSpec |
+			| entry |
+			entry := entries detect: [ :eachEntry | eachEntry label = eachSpec key ].
+			self assert: entry icon identicalTo: (OPERDIcons perform: eachSpec value).
+			self assert: entry icon extent equals: 32 @ 16 ].
+
+	squareLabels := #( 'Regular Connection' 'Total Connection' 'Inheritance Connection' 'Custom State' 'Union' 'Disjoint' 'Overlapping' ).
+	squareLabels do: [ :eachLabel |
+			| entry |
+			entry := entries detect: [ :eachEntry | eachEntry label = eachLabel ].
+			self assert: entry icon extent equals: 16 @ 16 ].
+
+	self assert: (OPErdEntityViewModel forModel: OPErdEntity new) icon extent equals: 16 @ 16.
+	self
+		assert: (OPErdEntityViewModel forModel: (OPErdEntity new
+					  isWeak: true;
+					  yourself)) icon extent
+		equals: 16 @ 16.
+	self assert: (OPErdRelationViewModel forModel: OPErdRelation new) icon extent equals: 16 @ 16.
+	self
+		assert: (OPErdRelationViewModel forModel: (OPErdRelation new
+					  isIdentifying: true;
+					  yourself)) icon extent
+		equals: 16 @ 16.
+	self assert: (OPErdAttributeViewModel forModel: OPErdAttribute new) icon extent equals: 16 @ 16.
+	self
+		assert: (OPErdAttributeViewModel forModel: (OPErdAttribute new
+					  isDerived: true;
+					  yourself)) icon extent
+		equals: 16 @ 16.
+	self
+		assert: (OPErdAttributeViewModel forModel: (OPErdAttribute new
+					  isMultivalued: true;
+					  yourself)) icon extent
+		equals: 16 @ 16.
+	self
+		assert: (OPErdAttributeViewModel forModel: (OPErdAttribute new
+					  isKey: true;
+					  yourself)) icon extent
+		equals: 16 @ 16
+]
