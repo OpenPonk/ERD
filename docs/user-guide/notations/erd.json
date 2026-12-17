@@ -1,0 +1,9 @@
+{
+    "id":  "erd",
+    "title":  "ER Diagram",
+    "file":  "notations/erd.md",
+    "pluginClass":  "OPErdPlugin",
+    "parent":  "notations",
+    "order":  50,
+    "description":  "Chen-style entity-relationship diagrams with weak entities, relations, attributes, specialization extensions, and GraphML export/import."
+}
