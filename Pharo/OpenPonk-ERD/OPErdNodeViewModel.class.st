@@ -50,5 +50,9 @@ OPErdNodeViewModel >> childrenModels [ ^ self model outgoing asArray , self mode
 
 { #category : 'accessing' }
 OPErdNodeViewModel >> dependentElements [
-	^ (self model incoming , self model outgoing) asSet
+
+	^ self model incoming asOrderedCollection
+		  addAll: self model outgoing;
+		  removeDuplicates;
+		  yourself
 ]

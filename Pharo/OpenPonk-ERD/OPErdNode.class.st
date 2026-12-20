@@ -53,7 +53,11 @@ OPErdNode >> outgoing [
 
 { #category : 'accessing' }
 OPErdNode >> relatedElements [
-	^ (self incoming , self outgoing) asSet asOrderedCollection
+
+	^ self incoming asOrderedCollection
+		  addAll: self outgoing;
+		  removeDuplicates;
+		  yourself
 ]
 
 { #category : 'removing' }

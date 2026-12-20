@@ -205,6 +205,34 @@ OPErdModelTest >> testNodeRemovalAndRemovedFromTopology [
 ]
 
 { #category : 'tests' }
+OPErdModelTest >> testRelatedElementsAndNodeViewModelDependentElementsAreOrderedAndDeduplicated [
+
+	| transitionIn1 transitionIn2 selfLoop transitionOut1 entityViewModel expectedOrder |
+	transitionIn1 := OPErdTransition from: relationModel to: entityModel named: 'in1'.
+	transitionIn2 := OPErdTransition from: relationModel to: entityModel named: 'in2'.
+	selfLoop := OPErdTransition from: entityModel to: entityModel named: 'self'.
+	transitionOut1 := OPErdTransition from: entityModel to: relationModel named: 'out1'.
+	erdModel
+		add: transitionIn1;
+		add: transitionIn2;
+		add: selfLoop;
+		add: transitionOut1.
+
+	expectedOrder := {
+		                 transitionIn1.
+		                 transitionIn2.
+		                 selfLoop.
+		                 transitionModel.
+		                 transitionOut1 }.
+	self assert: entityModel relatedElements isSequenceable description: 'ERD node relatedElements must be sequenceable'.
+	self assert: entityModel relatedElements asArray equals: expectedOrder.
+
+	entityViewModel := OPErdEntityViewModel new model: entityModel.
+	self assert: entityViewModel dependentElements isSequenceable description: 'ERD node dependentElements must be sequenceable'.
+	self assert: entityViewModel dependentElements asArray equals: expectedOrder
+]
+
+{ #category : 'tests' }
 OPErdModelTest >> testTransitionComparisonMatchingAndDetach [
 
 	| identicalTransition differentTransition multiLabelTransition changedCount |
