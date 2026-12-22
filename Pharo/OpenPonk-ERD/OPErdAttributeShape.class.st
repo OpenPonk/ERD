@@ -75,13 +75,7 @@ OPErdAttributeShape >> renderShapeDetails [
 { #category : 'updating' }
 OPErdAttributeShape >> updateDerivedBorder [
 
-	self applyDerivedDashTo: self roassalShape border.
-	self roassalShape propertyAt: OPRSSelectable ifPresent: [ :selectable |
-			| key |
-			key := selectable copyKey , 'border'.
-			self roassalShape properties
-				at: key
-				ifPresent: [ :savedBorders | savedBorders do: [ :eachBorder | self applyDerivedDashTo: eachBorder ] ] ]
+	self withBaseAppearanceUpdateDo: [ self applyDerivedDashTo: self roassalShape border ]
 ]
 
 { #category : 'updating' }

@@ -104,6 +104,18 @@ OPErdTransitionShape >> total [
 ]
 
 { #category : 'rendering' }
+OPErdTransitionShape >> updateOwnRenderFromTheme [
+
+	self updateStrokeColorFromTheme.
+	total color: (self modelElement isTotal
+			 ifTrue: [ self diagramTheme inkColor ]
+			 ifFalse: [ Color transparent ]).
+	self modelElement isInheritance ifTrue: [ self roassalShape markerEnd: self inheritanceMarker ].
+	super updateOwnRenderFromTheme.
+	total signalUpdate
+]
+
+{ #category : 'rendering' }
 OPErdTransitionShape >> updateRenderFromModel [
 
 	total color: (self modelElement isTotal
@@ -120,28 +132,7 @@ OPErdTransitionShape >> updateRenderFromModel [
 ]
 
 { #category : 'rendering' }
-OPErdTransitionShape >> updateRenderFromTheme [
-
-	self isRendered ifFalse: [ ^ self ].
-	self updateStrokeColorFromTheme.
-	total color: (self modelElement isTotal
-			 ifTrue: [ self diagramTheme inkColor ]
-			 ifFalse: [ Color transparent ]).
-	self modelElement isInheritance ifTrue: [ self roassalShape markerEnd: self inheritanceMarker ].
-	super updateRenderFromTheme.
-	self roassalShape signalUpdate.
-	total signalUpdate
-]
-
-{ #category : 'rendering' }
 OPErdTransitionShape >> updateStrokeColorFromTheme [
 
-	self roassalShape propertyAt: OPRSSelectable ifPresent: [ :selectable |
-			| key |
-			key := selectable copyKey , 'color'.
-			self roassalShape properties at: key ifPresent: [
-					self roassalShape properties at: key put: (OrderedCollection with: self diagramTheme inkColor).
-					self roassalShape color: self diagramTheme selectionColor.
-					^ self ] ].
 	self roassalShape color: self diagramTheme inkColor
 ]

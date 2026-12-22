@@ -25,6 +25,56 @@ OPErdThemeTest >> assertAdornmentIcons: adornmentIcons haveInkColor: expectedCol
 ]
 
 { #category : 'tests' }
+OPErdThemeTest >> testDerivedAttributeBorderUpdatePreservesSelectionAndHighlight [
+
+	| lightTheme darkTheme canvas attributeModel attributeShape selectable |
+	lightTheme := OPDiagramTheme light.
+	darkTheme := OPDiagramTheme dark.
+	canvas := RSCanvas new.
+	canvas @ OPRSSelectableCanvas.
+	attributeModel := OPErdAttribute new
+		                  name: 'age';
+		                  yourself.
+	attributeShape := nil.
+	selectable := nil.
+
+	OPDiagramTheme use: lightTheme during: [
+			attributeShape := (OPErdAttributeShape forModelElement: attributeModel)
+				                  renderIn: canvas;
+				                  yourself.
+			selectable := attributeShape roassalShape propertyAt: OPRSSelectable.
+			(OPRSAppearanceState forShape: attributeShape roassalShape)
+				setStrokeOfLayerKey: #validation
+				priority: 100
+				color: lightTheme errorColor
+				width: nil.
+			selectable announceHighlight: attributeShape roassalShape source: canvas.
+			self assert: attributeShape roassalShape borderColor equals: lightTheme selectionColor.
+
+			attributeModel isDerived: true.
+			attributeShape updateDerivedBorder.
+			self assert: attributeShape roassalShape borderColor equals: lightTheme selectionColor.
+			self assert: attributeShape roassalShape border dashArray equals: #( 6 4 ) ].
+
+	OPDiagramTheme use: darkTheme during: [
+			attributeShape updateRenderFromTheme.
+			self assert: attributeShape roassalShape borderColor equals: darkTheme selectionColor.
+			self assert: attributeShape roassalShape border dashArray equals: #( 6 4 ).
+
+			selectable announceUnHightlight: attributeShape roassalShape source: canvas.
+			self assert: attributeShape roassalShape borderColor equals: lightTheme errorColor.
+			self assert: attributeShape roassalShape border dashArray equals: #( 6 4 ).
+
+			(OPRSAppearanceState forShape: attributeShape roassalShape) removeLayerKey: #validation.
+			self assert: attributeShape roassalShape borderColor equals: darkTheme inkColor.
+			self assert: attributeShape roassalShape border dashArray equals: #( 6 4 ).
+
+			attributeModel isDerived: false.
+			attributeShape updateDerivedBorder.
+			self assert: attributeShape roassalShape border dashArray identicalTo: nil ]
+]
+
+{ #category : 'tests' }
 OPErdThemeTest >> testNodeAdornmentsUseDiagramThemeAndRefreshLive [
 
 	| lightTheme darkTheme erdModel entityModel project projectController diagramController canvas diagram entityController entityShape selectable |

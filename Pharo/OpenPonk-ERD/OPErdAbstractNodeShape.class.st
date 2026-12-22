@@ -91,13 +91,6 @@ OPErdAbstractNodeShape >> showAdornmentsOn: aShape [
 { #category : 'rendering' }
 OPErdAbstractNodeShape >> updateBorderColorFromTheme [
 
-	self roassalShape propertyAt: OPRSSelectable ifPresent: [ :selectable |
-			| key |
-			key := selectable copyKey , 'border'.
-			self roassalShape properties at: key ifPresent: [ :savedBorders |
-					savedBorders do: [ :eachBorder | eachBorder color: self diagramTheme inkColor ].
-					self roassalShape borderColor: self diagramTheme selectionColor.
-					^ self ] ].
 	self roassalShape borderColor: self diagramTheme inkColor
 ]
 
@@ -108,13 +101,11 @@ OPErdAbstractNodeShape >> updateDetailsFromTheme [
 ]
 
 { #category : 'rendering' }
-OPErdAbstractNodeShape >> updateRenderFromTheme [
+OPErdAbstractNodeShape >> updateOwnRenderFromTheme [
 
-	self isRendered ifFalse: [ ^ self ].
 	self roassalShape color: self diagramTheme surfaceColor.
 	self updateBorderColorFromTheme.
 	self updateDetailsFromTheme.
 	adornmentBuilder ifNotNil: [ self showAdornmentsOn: self roassalShape ].
-	super updateRenderFromTheme.
-	self roassalShape signalUpdate
+	super updateOwnRenderFromTheme
 ]
