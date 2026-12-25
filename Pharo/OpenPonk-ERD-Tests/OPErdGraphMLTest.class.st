@@ -5,9 +5,7 @@ Class {
 	#name : 'OPErdGraphMLTest',
 	#superclass : 'TestCase',
 	#instVars : [
-		'graphML',
-		'previousXPositions',
-		'previousYPositions'
+		'graphML'
 	],
 	#category : 'OpenPonk-ERD-Tests-Serialization',
 	#package : 'OpenPonk-ERD-Tests',
@@ -233,18 +231,12 @@ OPErdGraphMLTest >> positionedGraphMlXmlForModel: anErdModel positionsByUuid: po
 OPErdGraphMLTest >> setUp [
 
 	super setUp.
-	graphML := OPErdGraphML new.
-	previousXPositions := OPErdGraphML classPool at: #xPositions.
-	previousYPositions := OPErdGraphML classPool at: #yPositions
+	graphML := OPErdGraphML new
 ]
 
 { #category : 'running' }
 OPErdGraphMLTest >> tearDown [
 
-	OPErdGraphML classPool at: #xPositions put: previousXPositions.
-	OPErdGraphML classPool at: #yPositions put: previousYPositions.
-	previousXPositions := nil.
-	previousYPositions := nil.
 	graphML := nil.
 	super tearDown
 ]
@@ -328,7 +320,7 @@ OPErdGraphMLTest >> testEdgeForTypeMapsAllThreeVariantsAndRejectsUnknown [
 
 	stringTotalTransition := graphML edgeForType: 'total'.
 	self assert: stringTotalTransition isTotal description: 'String edge type must resolve to total transition'.
-	self assert: (graphML edgeForType: #unknownEdgeType) identicalTo: graphML
+	self should: [ graphML edgeForType: #unknownEdgeType ] raise: Error
 ]
 
 { #category : 'tests' }
@@ -364,34 +356,30 @@ OPErdGraphMLTest >> testExportAndImportEmptyModelAndSpecialXmlCharacters [
 { #category : 'tests' }
 OPErdGraphMLTest >> testExportAndImportIntoTargetModelWithoutPositionsSucceeds [
 
-	| sourceModel exportedXml targetModel returnedModel importedViaImport |
+	| sourceModel exportedXml targetModel originalTargetUuid returnedModel importedViaImport |
 	sourceModel := OPErdExamples exampleUniversityERD.
 	exportedXml := graphML export: sourceModel.
 
-	OPErdGraphML classPool at: #xPositions put: (Dictionary with: UUID new -> '999').
-	OPErdGraphML classPool at: #yPositions put: (Dictionary with: UUID new -> '888').
-
 	targetModel := OPErd new name: 'Empty Target'.
+	originalTargetUuid := targetModel uuid.
 	returnedModel := graphML import: exportedXml into: targetModel.
 
 	self assert: returnedModel identicalTo: targetModel.
-	self assert: targetModel uuid equals: sourceModel uuid.
+	self assert: targetModel uuid equals: originalTargetUuid.
+	self deny: targetModel uuid equals: sourceModel uuid.
 	self assert: targetModel name equals: sourceModel name.
 	self assert: targetModel states size equals: sourceModel states size.
 	self assert: targetModel transitions size equals: sourceModel transitions size.
-	self assertEmpty: (OPErdGraphML classPool at: #xPositions).
-	self assertEmpty: (OPErdGraphML classPool at: #yPositions).
-
-	OPErdGraphML classPool at: #xPositions put: (Dictionary with: UUID new -> '777').
-	OPErdGraphML classPool at: #yPositions put: (Dictionary with: UUID new -> '666').
+	self assertEmpty: graphML xPositions.
+	self assertEmpty: graphML yPositions.
 
 	importedViaImport := graphML import: exportedXml.
 	self assert: importedViaImport uuid equals: sourceModel uuid.
 	self assert: importedViaImport name equals: sourceModel name.
 	self assert: importedViaImport states size equals: sourceModel states size.
 	self assert: importedViaImport transitions size equals: sourceModel transitions size.
-	self assertEmpty: (OPErdGraphML classPool at: #xPositions).
-	self assertEmpty: (OPErdGraphML classPool at: #yPositions)
+	self assertEmpty: graphML xPositions.
+	self assertEmpty: graphML yPositions
 ]
 
 { #category : 'tests' }
@@ -473,8 +461,17 @@ OPErdGraphMLTest >> testExportPackagePassesGraphMLExtensionsAndTitleToExportDial
 { #category : 'tests' }
 OPErdGraphMLTest >> testImportErrorBoundaryCases [
 
-	| danglingEdgeXml missingNodeTypeXml missingEdgeTypeXml existingNodeUuid |
+	| missingGraphXml missingUuidXml invalidUuidXml duplicateNodeXml unknownNodeTypeXml unknownEdgeTypeXml invalidCoordXml blankCoordXml nonNumericCoordXml danglingEdgeXml missingNodeTypeXml missingEdgeTypeXml existingNodeUuid guardedModel originalUuid |
 	self should: [ graphML import: '<graphml><broken' ] raise: XMLWellFormednessException.
+
+	missingGraphXml := '<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns"></graphml>'.
+	self should: [ graphML import: missingGraphXml ] raise: Error.
+
+	missingUuidXml := '<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns"><graph id="" edgedefault="directed"><data key="name">Bad</data></graph></graphml>'.
+	self should: [ graphML import: missingUuidXml ] raise: Error.
+
+	invalidUuidXml := '<?xml version="1.0" encoding="UTF-8"?><graphml xmlns="http://graphml.graphdrawing.org/xmlns"><graph id="not-a-uuid" edgedefault="directed"><data key="name">Bad</data></graph></graphml>'.
+	self should: [ graphML import: invalidUuidXml ] raise: Error.
 
 	existingNodeUuid := UUID new.
 	missingNodeTypeXml := String streamContents: [ :stream |
@@ -489,6 +486,90 @@ OPErdGraphMLTest >> testImportErrorBoundaryCases [
 			                      stream nextPutAll: '"><data key="name">Broken</data></node>'.
 			                      stream nextPutAll: '</graph></graphml>' ].
 	self should: [ graphML import: missingNodeTypeXml into: OPErd new ] raise: KeyNotFound.
+
+	duplicateNodeXml := String streamContents: [ :stream |
+			                    stream nextPutAll: '<?xml version="1.0" encoding="UTF-8"?>'.
+			                    stream nextPutAll: '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">'.
+			                    stream nextPutAll: '<graph id="'.
+			                    stream nextPutAll: UUID new asString.
+			                    stream nextPutAll: '" edgedefault="directed"><data key="name">Dup</data>'.
+			                    stream nextPutAll: '<node id="'.
+			                    stream nextPutAll: existingNodeUuid asString.
+			                    stream nextPutAll: '"><data key="name">E1</data><data key="node-type">regularEntity</data></node>'.
+			                    stream nextPutAll: '<node id="'.
+			                    stream nextPutAll: existingNodeUuid asString.
+			                    stream nextPutAll:
+				                    '"><data key="name">E2</data><data key="node-type">regularEntity</data></node></graph></graphml>' ].
+	self should: [ graphML import: duplicateNodeXml ] raise: Error.
+
+	unknownNodeTypeXml := String streamContents: [ :stream |
+			                      stream nextPutAll: '<?xml version="1.0" encoding="UTF-8"?>'.
+			                      stream nextPutAll: '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">'.
+			                      stream nextPutAll: '<graph id="'.
+			                      stream nextPutAll: UUID new asString.
+			                      stream nextPutAll: '" edgedefault="directed"><data key="name">UnknownNode</data>'.
+			                      stream nextPutAll: '<node id="'.
+			                      stream nextPutAll: existingNodeUuid asString.
+			                      stream nextPutAll:
+				                      '"><data key="name">N</data><data key="node-type">bogus</data></node></graph></graphml>' ].
+	self should: [ graphML import: unknownNodeTypeXml ] raise: Error.
+
+	unknownEdgeTypeXml := String streamContents: [ :stream |
+			                      stream nextPutAll: '<?xml version="1.0" encoding="UTF-8"?>'.
+			                      stream nextPutAll: '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">'.
+			                      stream nextPutAll: '<graph id="'.
+			                      stream nextPutAll: UUID new asString.
+			                      stream nextPutAll: '" edgedefault="directed"><data key="name">UnknownEdge</data>'.
+			                      stream nextPutAll: '<node id="'.
+			                      stream nextPutAll: existingNodeUuid asString.
+			                      stream nextPutAll: '"><data key="name">N</data><data key="node-type">regularEntity</data></node>'.
+			                      stream nextPutAll: '<edge id="'.
+			                      stream nextPutAll: UUID new asString.
+			                      stream nextPutAll: '" source="'.
+			                      stream nextPutAll: existingNodeUuid asString.
+			                      stream nextPutAll: '" target="'.
+			                      stream nextPutAll: existingNodeUuid asString.
+			                      stream nextPutAll:
+				                      '"><data key="name">E</data><data key="edge-type">bogus</data></edge></graph></graphml>' ].
+	self should: [ graphML import: unknownEdgeTypeXml ] raise: Error.
+
+	invalidCoordXml := String streamContents: [ :stream |
+			                   stream nextPutAll: '<?xml version="1.0" encoding="UTF-8"?>'.
+			                   stream nextPutAll: '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">'.
+			                   stream nextPutAll: '<graph id="'.
+			                   stream nextPutAll: UUID new asString.
+			                   stream nextPutAll: '" edgedefault="directed"><data key="name">BadCoord</data>'.
+			                   stream nextPutAll: '<node id="'.
+			                   stream nextPutAll: existingNodeUuid asString.
+			                   stream nextPutAll: '"><data key="name">N</data><data key="node-type">regularEntity</data>'.
+			                   stream nextPutAll:
+				                   '<data key="xPosition">12px</data><data key="yPosition">20</data></node></graph></graphml>' ].
+	self should: [ graphML import: invalidCoordXml ] raise: Error.
+
+	blankCoordXml := String streamContents: [ :stream |
+			                 stream nextPutAll: '<?xml version="1.0" encoding="UTF-8"?>'.
+			                 stream nextPutAll: '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">'.
+			                 stream nextPutAll: '<graph id="'.
+			                 stream nextPutAll: UUID new asString.
+			                 stream nextPutAll: '" edgedefault="directed"><data key="name">BlankCoord</data>'.
+			                 stream nextPutAll: '<node id="'.
+			                 stream nextPutAll: existingNodeUuid asString.
+			                 stream nextPutAll: '"><data key="name">N</data><data key="node-type">regularEntity</data>'.
+			                 stream nextPutAll: '<data key="xPosition">   </data><data key="yPosition">20</data></node></graph></graphml>' ].
+	self should: [ graphML import: blankCoordXml ] raise: Error.
+
+	nonNumericCoordXml := String streamContents: [ :stream |
+			                      stream nextPutAll: '<?xml version="1.0" encoding="UTF-8"?>'.
+			                      stream nextPutAll: '<graphml xmlns="http://graphml.graphdrawing.org/xmlns">'.
+			                      stream nextPutAll: '<graph id="'.
+			                      stream nextPutAll: UUID new asString.
+			                      stream nextPutAll: '" edgedefault="directed"><data key="name">NaNCoord</data>'.
+			                      stream nextPutAll: '<node id="'.
+			                      stream nextPutAll: existingNodeUuid asString.
+			                      stream nextPutAll: '"><data key="name">N</data><data key="node-type">regularEntity</data>'.
+			                      stream nextPutAll:
+				                      '<data key="xPosition">abc</data><data key="yPosition">20</data></node></graph></graphml>' ].
+	self should: [ graphML import: nonNumericCoordXml ] raise: Error.
 
 	missingEdgeTypeXml := String streamContents: [ :stream |
 			                      stream nextPutAll: '<?xml version="1.0" encoding="UTF-8"?>'.
@@ -517,10 +598,13 @@ OPErdGraphMLTest >> testImportErrorBoundaryCases [
 			                   stream nextPutAll: UUID new asString.
 			                   stream nextPutAll: '" edgedefault="directed">'.
 			                   stream nextPutAll: '<data key="name">Broken</data>'.
+			                   stream nextPutAll: '<node id="'.
+			                   stream nextPutAll: existingNodeUuid asString.
+			                   stream nextPutAll: '"><data key="name">Leaked</data><data key="node-type">regularEntity</data></node>'.
 			                   stream nextPutAll: '<edge id="'.
 			                   stream nextPutAll: UUID new asString.
 			                   stream nextPutAll: '" source="'.
-			                   stream nextPutAll: UUID new asString.
+			                   stream nextPutAll: existingNodeUuid asString.
 			                   stream nextPutAll: '" target="'.
 			                   stream nextPutAll: UUID new asString.
 			                   stream nextPutAll: '">'.
@@ -528,13 +612,48 @@ OPErdGraphMLTest >> testImportErrorBoundaryCases [
 			                   stream nextPutAll: '<data key="edge-type">regular</data>'.
 			                   stream nextPutAll: '</edge></graph></graphml>' ].
 	self should: [ graphML import: danglingEdgeXml ] raise: KeyNotFound.
-	self should: [ graphML import: danglingEdgeXml into: OPErd new ] raise: KeyNotFound
+
+	guardedModel := OPErd new name: 'Protected ERD'.
+	guardedModel add: (OPErdEntity new name: 'KeepMe').
+	originalUuid := guardedModel uuid.
+	self should: [ graphML import: danglingEdgeXml into: guardedModel ] raise: KeyNotFound.
+	self assert: guardedModel uuid equals: originalUuid.
+	self assert: guardedModel name equals: 'Protected ERD'.
+	self assert: (guardedModel states collect: #name as: Array) equals: #( 'KeepMe' )
+]
+
+{ #category : 'tests' }
+OPErdGraphMLTest >> testImportIntoSecondModelInSameProjectPreservesBothModelsOnOppSaveAndReload [
+
+	| modelA modelB project memoryOppFile projectController reloadedProject |
+	modelA := OPErdExamples exampleUniversityERD.
+	modelB := OPErd new name: 'Schema B'.
+	project := OPProject named: 'MultiModelErd'.
+	project addModel: modelA.
+	project addDiagram: (OPOpenPonkDiagram forModelElement: modelA).
+	project addModel: modelB.
+	project addDiagram: (OPOpenPonkDiagram forModelElement: modelB).
+
+	graphML import: (graphML export: modelA) into: modelB.
+	modelB name: 'Schema B (edited)'.
+	modelB add: (OPErdEntity new name: 'ExtraEntity').
+
+	self deny: modelA uuid equals: modelB uuid.
+	memoryOppFile := FileSystem memory root / 'erd-two-models-test.opp'.
+	[
+		projectController := OPProjectController forProject: project.
+		projectController saveProjectTo: memoryOppFile.
+		reloadedProject := OPProjectController fromFile: memoryOppFile.
+		self assert: reloadedProject models size equals: 2.
+		self assertCollection: (reloadedProject models collect: [ :each | each name -> each states size ]) hasSameElements: {
+				(modelA name -> modelA states size).
+				('Schema B (edited)' -> (modelA states size + 1)) } ] ensure: [ memoryOppFile ensureDelete ]
 ]
 
 { #category : 'tests' }
 OPErdGraphMLTest >> testImportIntoTargetModelFromStringAndMemoryFilePopulatesPositions [
 
-	| sourceModel personEntity idAttribute transition positionsByUuid xmlString targetModel returnedModel xMap yMap memoryFile fileTargetModel importedTransition |
+	| sourceModel personEntity idAttribute transition positionsByUuid xmlString targetModel originalTargetUuid replacedEvents returnedModel importedPerson importedAttribute importedTransition memoryFile fileTargetModel otherImporter |
 	sourceModel := OPErd new name: 'Imported University'.
 	personEntity := OPErdEntity new name: 'Person'.
 	idAttribute := OPErdAttribute new
@@ -554,43 +673,75 @@ OPErdGraphMLTest >> testImportIntoTargetModelFromStringAndMemoryFilePopulatesPos
 	positionsByUuid at: idAttribute uuid put: 360 @ 480.
 	xmlString := self positionedGraphMlXmlForModel: sourceModel positionsByUuid: positionsByUuid.
 
-	targetModel := OPErd new.
-	returnedModel := graphML import: xmlString into: targetModel.
+	targetModel := OPErd new name: 'Old Target'.
+	targetModel add: (OPErdEntity new name: 'StaleEntity').
+	originalTargetUuid := targetModel uuid.
+	replacedEvents := OrderedCollection new.
+	targetModel announcer when: OPModelContentReplaced do: [ :event | replacedEvents add: event ] for: self.
+	returnedModel := [ graphML import: xmlString into: targetModel ] ensure: [ targetModel unsubscribe: self ].
 
 	self assert: returnedModel identicalTo: targetModel.
-	self assert: targetModel uuid equals: sourceModel uuid.
+	self assert: targetModel uuid equals: originalTargetUuid.
+	self deny: targetModel uuid equals: sourceModel uuid.
 	self assert: targetModel name equals: 'Imported University'.
 	self assert: targetModel states size equals: 2.
 	self assert: targetModel transitions size equals: 1.
+	importedPerson := targetModel states detect: [ :each | each name = 'Person' ].
+	importedAttribute := targetModel states detect: [ :each | each name = 'person_id' ].
+	self deny: importedPerson uuid equals: personEntity uuid.
+	self deny: importedAttribute uuid equals: idAttribute uuid.
 	importedTransition := targetModel transitions first.
 	self assert: importedTransition isTotal description: 'Total transition must be preserved by import:into:'.
-	self assert: importedTransition source uuid equals: personEntity uuid.
-	self assert: importedTransition target uuid equals: idAttribute uuid.
+	self assert: importedTransition source identicalTo: importedPerson.
+	self assert: importedTransition target identicalTo: importedAttribute.
+	self assert: replacedEvents size equals: 1.
 
-	xMap := OPErdGraphML classPool at: #xPositions.
-	yMap := OPErdGraphML classPool at: #yPositions.
-	self assert: (xMap at: personEntity uuid) equals: '120'.
-	self assert: (yMap at: personEntity uuid) equals: '240'.
-	self assert: (xMap at: idAttribute uuid) equals: '360'.
-	self assert: (yMap at: idAttribute uuid) equals: '480'.
+	self assert: (graphML xPositions at: importedPerson uuid) equals: 120.
+	self assert: (graphML yPositions at: importedPerson uuid) equals: 240.
+	self assert: (graphML xPositions at: importedAttribute uuid) equals: 360.
+	self assert: (graphML yPositions at: importedAttribute uuid) equals: 480.
+
+	"Position maps must be isolated per OPErdGraphML instance"
+	otherImporter := OPErdGraphML new.
+	self assertEmpty: otherImporter xPositions.
+	self assertEmpty: otherImporter yPositions.
 
 	memoryFile := FileSystem memory / 'positioned-erd.graphml'.
 	memoryFile writeStreamDo: [ :stream | stream nextPutAll: xmlString ].
 	fileTargetModel := OPErd new.
-	graphML import: memoryFile into: fileTargetModel.
-	self assert: fileTargetModel uuid equals: sourceModel uuid.
+	otherImporter import: memoryFile into: fileTargetModel.
 	self assert: fileTargetModel states size equals: 2.
-	self assert: fileTargetModel transitions size equals: 1
+	self assert: fileTargetModel transitions size equals: 1.
+	self assert: otherImporter xPositions size equals: 2
 ]
 
 { #category : 'tests' }
 OPErdGraphMLTest >> testImportToModelInEditorUsesGraphMLFilterAndAppliesDefaultLayoutWhenUnpositioned [
 
-	| sourceModel memoryFile targetModel mockOpenDialog capturedApplication capturedTitle capturedExtensions capturedFilterName capturedOkAction openCalled mockEditor mockWorkbench mockProjectTree mockDiagramController mockLayouter refreshedAll showedAll appliedLayout capturedNotifications |
+	| sourceModel replacementModel memoryFile invalidFile targetModel originalTargetUuid project openDiagram closedDiagram projectController diagramController createNoteCommand closedNoteElement mockOpenDialog capturedApplication capturedTitle capturedExtensions capturedFilterName capturedOkAction openCalled mockProjectTree mockWorkbench mockEditor refreshedAll capturedNotifications confirmAnswers abortMessages oldNode |
 	sourceModel := OPErdExamples exampleUniversityERD.
-	memoryFile := FileSystem memory root / 'import-dialog.graphml'.
+	replacementModel := OPErdExamples exampleERDModel.
+	memoryFile := FileSystem memory root / 'erd-import-dialog.graphml'.
 	memoryFile writeStreamDo: [ :stream | stream nextPutAll: (graphML export: sourceModel) ].
+	invalidFile := FileSystem memory root / 'erd-import-broken.graphml'.
+	invalidFile writeStreamDo: [ :stream | stream nextPutAll: '<graphml><broken' ].
+
 	targetModel := OPErd new name: 'Initial Target'.
+	originalTargetUuid := targetModel uuid.
+	project := OPProject named: 'ErdImportEditorTest'.
+	project addModel: targetModel.
+	openDiagram := OPOpenPonkDiagram forModelElement: targetModel.
+	closedDiagram := OPOpenPonkDiagram forModelElement: targetModel.
+	project addDiagram: openDiagram.
+	project addDiagram: closedDiagram.
+	projectController := OPProjectController forProject: project.
+	diagramController := OPErdController new.
+	projectController addDiagramController: diagramController.
+	diagramController model: targetModel.
+	diagramController diagramElement: openDiagram.
+	diagramController canvasPresenter: (OPHeadlessCanvasPresenter new
+			 canvas: RSCanvas new;
+			 yourself).
 
 	capturedApplication := nil.
 	capturedTitle := nil.
@@ -599,6 +750,8 @@ OPErdGraphMLTest >> testImportToModelInEditorUsesGraphMLFilterAndAppliesDefaultL
 	capturedOkAction := nil.
 	openCalled := false.
 	capturedNotifications := OrderedCollection new.
+	confirmAnswers := OrderedCollection new.
+	abortMessages := OrderedCollection new.
 	mockOpenDialog := Mock new.
 	(StOpenFilePresenter stub newApplication: Any) will: [ :anApplication |
 			capturedApplication := anApplication.
@@ -609,22 +762,17 @@ OPErdGraphMLTest >> testImportToModelInEditorUsesGraphMLFilterAndAppliesDefaultL
 			capturedFilterName := filterName ].
 	(mockOpenDialog stub okAction: Any) will: [ :actionBlock | capturedOkAction := actionBlock ].
 	mockOpenDialog stub open will: [ openCalled := true ].
+	(UIManager default stub confirm: Any label: Any) will: [ :question :label | confirmAnswers removeFirst ].
+	(UIManager default stub abort: Any) will: [ :message | abortMessages add: message ].
 
-	refreshedAll := false.
-	showedAll := false.
-	appliedLayout := false.
+	refreshedAll := 0.
 	mockProjectTree := Mock new.
-	mockProjectTree stub refresh will: [ refreshedAll := true ].
+	mockProjectTree stub refresh will: [ refreshedAll := refreshedAll + 1 ].
 	mockWorkbench := Mock new.
 	mockWorkbench stub projectTree willReturn: mockProjectTree.
-	mockLayouter := Mock new.
-	mockLayouter stub defaultLayout will: [ appliedLayout := true ].
-	mockDiagramController := Mock new.
-	mockDiagramController stub showAllElements will: [ showedAll := true ].
-	mockDiagramController stub layouter willReturn: mockLayouter.
 	mockEditor := Mock new.
 	mockEditor stub workbench willReturn: mockWorkbench.
-	mockEditor stub diagramController willReturn: mockDiagramController.
+	mockEditor stub diagramController willReturn: diagramController.
 
 	OPErdGraphML importToModel: targetModel inEditor: mockEditor.
 
@@ -639,15 +787,57 @@ OPErdGraphMLTest >> testImportToModelInEditorUsesGraphMLFilterAndAppliesDefaultL
 		do: [ :notification |
 				capturedNotifications add: notification messageText.
 				notification resume ].
-
 	self assertCollection: capturedNotifications hasSameElements: { ('Imported from ' , memoryFile fullName) }.
-	self assert: targetModel uuid equals: sourceModel uuid.
+	self assert: targetModel uuid equals: originalTargetUuid.
 	self assert: targetModel name equals: sourceModel name.
 	self assert: targetModel states size equals: sourceModel states size.
 	self assert: targetModel transitions size equals: sourceModel transitions size.
-	self assert: refreshedAll description: 'updateModelAfterImport: must refresh the project tree'.
-	self assert: showedAll description: 'updateModelAfterImport: must show all diagram elements'.
-	self assert: appliedLayout description: 'updateModelAfterImport: must apply default layout when positions are absent'
+	self assert: diagramController controllers size equals: sourceModel elements size.
+	self deny: projectController undoManager canUndo description: 'Import must clear undo history after initial layout'.
+	self assert: refreshedAll equals: 1.
+
+	createNoteCommand := OPCreateNodeCommand
+		                     controllerClass: OPNoteController
+		                     parentModel: targetModel
+		                     diagramController: diagramController
+		                     position: 40 @ 40.
+	projectController undoManager inTransactionLabeled: 'Add note' do: [ projectController undoManager execute: createNoteCommand ].
+	oldNode := targetModel states detect: [ :each | each name = 'Person' ].
+	OPErdEntityShape in: closedDiagram forModelElement: oldNode.
+	closedNoteElement := OPNote new.
+	closedNoteElement owningElement: closedDiagram.
+
+	confirmAnswers add: false.
+	capturedOkAction value: ((FileSystem memory root / 'erd-cancel.graphml')
+			 writeStreamDo: [ :stream | stream nextPutAll: (graphML export: replacementModel) ];
+			 yourself).
+	self assert: targetModel name equals: sourceModel name.
+	self assert: targetModel states size equals: sourceModel states size.
+
+	capturedOkAction value: invalidFile.
+	self assert: abortMessages size equals: 1.
+	self
+		assert: (abortMessages first includesSubstring: 'Failed to import GraphML')
+		description: 'Abort message must explain GraphML import failure'.
+
+	confirmAnswers add: true.
+	[
+		capturedOkAction value: ((FileSystem memory root / 'erd-confirm.graphml')
+				 writeStreamDo: [ :stream | stream nextPutAll: (graphML export: replacementModel) ];
+				 yourself) ]
+		on: InformativeNotification
+		do: [ :notification | notification resume ].
+	self assert: targetModel uuid equals: originalTargetUuid.
+	self assert: targetModel name equals: replacementModel name.
+	self assert: targetModel states size equals: replacementModel states size.
+	self assert: targetModel transitions size equals: replacementModel transitions size.
+	self assert: diagramController controllers size equals: replacementModel elements size + 1.
+	self
+		deny: (projectController viewModelRegistry hasViewModelFor: oldNode)
+		description: 'Stale ViewModel for replaced node must be removed'.
+	self assert: closedDiagram ownedElements size equals: 1.
+	self assert: closedDiagram ownedElements first identicalTo: closedNoteElement.
+	self deny: projectController undoManager canUndo description: 'Confirmed replacement must clear undo history'
 ]
 
 { #category : 'tests' }
@@ -676,7 +866,7 @@ OPErdGraphMLTest >> testNodeForTypeMapsAllTwelveVariantsAndRejectsUnknown [
 
 	self assert: (graphML nodeForType: 'derived') class identicalTo: OPErdAttribute.
 	self assert: (graphML nodeForType: 'derived') isDerived description: 'String type name must resolve to derived attribute'.
-	self assert: (graphML nodeForType: #unknownNodeType) identicalTo: graphML
+	self should: [ graphML nodeForType: #unknownNodeType ] raise: Error
 ]
 
 { #category : 'tests' }
@@ -700,7 +890,7 @@ OPErdGraphMLTest >> testTemplateContainsGraphMlSchemaAndPlaceholders [
 { #category : 'tests' }
 OPErdGraphMLTest >> testUpdateModelAfterImportAppliesPositionsAndUpdatesBoundsWhenPresent [
 
-	| sourceModel personEntity idAttribute transition positionsByUuid positionedXml targetModel project projectController diagramController mockProjectTree mockWorkbench mockEditor refreshedAll personShape attributeShape |
+	| sourceModel personEntity idAttribute transition positionsByUuid positionedXml targetModel project projectController diagramController mockProjectTree mockWorkbench mockEditor refreshedAll importedPerson importedAttribute personShape attributeShape |
 	sourceModel := OPErd new name: 'Positioned Import'.
 	personEntity := OPErdEntity new name: 'Person'.
 	idAttribute := OPErdAttribute new
@@ -741,28 +931,22 @@ OPErdGraphMLTest >> testUpdateModelAfterImportAppliesPositionsAndUpdatesBoundsWh
 	mockEditor stub workbench willReturn: mockWorkbench.
 	mockEditor stub diagramController willReturn: diagramController.
 
-	OPErdGraphML updateModelAfterImport: mockEditor.
+	graphML updateModelAfterImport: mockEditor.
 
 	self assert: refreshedAll description: 'updateModelAfterImport: must refresh the project tree'.
+	importedPerson := targetModel states detect: [ :each | each name = 'Person' ].
+	importedAttribute := targetModel states detect: [ :each | each name = 'person_id' ].
 	personShape := diagramController diagramElement ownedElements detect: [ :eachElement |
-		               eachElement modelElement uuid = personEntity uuid ].
+		               eachElement modelElement uuid = importedPerson uuid ].
 	attributeShape := diagramController diagramElement ownedElements detect: [ :eachElement |
-		                  eachElement modelElement uuid = idAttribute uuid ].
+		                  eachElement modelElement uuid = importedAttribute uuid ].
 	self assert: personShape roassalShape position equals: 180 @ 260.
-	self assert: personShape bounds isNotNil description: 'updateNodePositionsof: must populate entity bounds via updateFromRender'.
+	self assert: personShape bounds isNotNil description: 'updateNodePositionsOf: must populate entity bounds via updateFromRender'.
 	self assert: personShape bounds position equals: 180 @ 260.
 	self assert: attributeShape roassalShape position equals: 340 @ 420.
 	self
 		assert: attributeShape bounds isNotNil
-		description: 'updateNodePositionsof: must populate attribute bounds via updateFromRender'.
+		description: 'updateNodePositionsOf: must populate attribute bounds via updateFromRender'.
 	self assert: attributeShape bounds position equals: 340 @ 420.
-
-	OPErdGraphML classPool at: #xPositions put: (Dictionary with: personEntity uuid -> '10').
-	OPErdGraphML classPool at: #yPositions put: nil.
-	OPErdGraphML updateNodePositionsof: mockEditor.
-	self assert: personShape bounds position equals: 180 @ 260.
-
-	OPErdGraphML classPool at: #xPositions put: nil.
-	OPErdGraphML updateNodePositionsof: mockEditor.
-	self assert: personShape bounds position equals: 180 @ 260
+	self deny: projectController undoManager canUndo description: 'Positioned import must leave undo stack clean'
 ]
