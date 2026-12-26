@@ -86,7 +86,7 @@ OPErdRelationShape >> updateRenderFromModel [
 			((self roassalShape points at: 2) asPoint x - 4 @ (self roassalShape points at: 2) asPoint y).
 			((self roassalShape points at: 3) asPoint x @ ((self roassalShape points at: 3) asPoint y + 3)).
 			((self roassalShape points at: 4) asPoint x + 4 @ (self roassalShape points at: 4) asPoint y) }.
-	RSLocation new stick: identifying on: self roassalShape.
+	RSLocation new move: identifying on: self roassalShape.
 	super updateRenderFromModel.
 	roassalShape signalUpdate
 ]

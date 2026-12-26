@@ -45,3 +45,28 @@ OPErdRelationShapeTest >> testRemoveRenderCleansUpEntityAndAttributeAttachedShap
 	attributeShape removeRender.
 	self assertEmpty: canvas shapes
 ]
+
+{ #category : 'tests' }
+OPErdRelationShapeTest >> testUpdateRenderFromModelDoesNotLeakLocationSubscriptionsAndKeepsIdentifyingAligned [
+
+	| canvas relation shape subscriptionsBefore identifyingShape labelShape |
+	canvas := RSCanvas new.
+	relation := OPErdRelation named: 'Places'.
+	shape := OPErdRelationShape forModelElement: relation.
+	shape renderIn: canvas.
+
+	subscriptionsBefore := shape roassalShape announcer subscriptions subscriptions size.
+	5 timesRepeat: [
+			relation
+				isIdentifying: true;
+				name: 'Owns'.
+			shape updateRenderFromModel ].
+
+	self assert: shape roassalShape announcer subscriptions subscriptions size equals: subscriptionsBefore.
+
+	shape roassalShape translateTo: 80 @ 60.
+	labelShape := shape attachedShapes first.
+	identifyingShape := shape attachedShapes second.
+	self assert: labelShape position equals: 80 @ 60.
+	self assert: identifyingShape position equals: 80 @ 60
+]
