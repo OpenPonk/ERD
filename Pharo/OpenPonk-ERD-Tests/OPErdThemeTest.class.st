@@ -314,7 +314,8 @@ OPErdThemeTest >> testTransitionShapeAndOwnedLabelRenderAndSwitchThemeLive [
 			totalLabel := totalShape ownedElements first.
 
 			self assert: totalShape roassalShape color equals: lightTheme inkColor.
-			self assert: totalShape total color equals: lightTheme inkColor.
+			self assert: totalShape roassalShape border width equals: 5.
+			self assert: totalShape total color equals: lightTheme canvasColor.
 			self assert: totalLabel roassalShape color equals: lightTheme textColor.
 			self assert: inheritanceShape roassalShape color equals: lightTheme inkColor.
 			self assert: inheritanceShape total color equals: Color transparent.
@@ -328,7 +329,7 @@ OPErdThemeTest >> testTransitionShapeAndOwnedLabelRenderAndSwitchThemeLive [
 			diagram updateRenderFromTheme.
 
 			self assert: totalShape roassalShape color equals: darkTheme selectionColor.
-			self assert: totalShape total color equals: darkTheme inkColor.
+			self assert: totalShape total color equals: darkTheme canvasColor.
 			self assert: totalLabel roassalShape color equals: darkTheme textColor.
 			self assert: inheritanceShape roassalShape color equals: darkTheme inkColor.
 			self assert: inheritanceShape total color equals: Color transparent.
@@ -341,7 +342,7 @@ OPErdThemeTest >> testTransitionShapeAndOwnedLabelRenderAndSwitchThemeLive [
 	OPDiagramTheme use: lightTheme during: [
 			diagram updateRenderFromTheme.
 			self assert: totalShape roassalShape color equals: lightTheme inkColor.
-			self assert: totalShape total color equals: lightTheme inkColor.
+			self assert: totalShape total color equals: lightTheme canvasColor.
 			self assert: totalLabel roassalShape color equals: lightTheme textColor.
 			self assert: inheritanceShape roassalShape markerEnd shape color equals: lightTheme inkColor.
 			self assert: inheritanceShape roassalShape markerEnd shape borderColor equals: lightTheme inkColor ]

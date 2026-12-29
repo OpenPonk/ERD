@@ -87,15 +87,24 @@ OPErdTransitionShape >> renderShapeDetails [
 	total := (self source = self target
 		          ifTrue: [ OPRSBezier ]
 		          ifFalse: [ OPRSPolyline ]) new
-		         attachPoint: (RSBorderAttachPoint new offset: 3);
-		         controlPointsController: OPRSDraggableCPController new;
-		         addInteraction: OPRSDraggableControlPoints;
+		         width: 2;
 		         color: Color transparent;
-		         from: self source roassalShape;
-		         to: self target roassalShape;
 		         yourself.
-	RSLocation new stick: total on: self roassalShape.
+	self addEventForwardingFrom: total to: self roassalShape.
+	self roassalShape
+		when: RSExtentChangedEvent do: [ self syncTotalControlPoints ] for: self;
+		when: RSPositionChangedEvent do: [ self syncTotalControlPoints ] for: self.
 	self canvas add: total
+]
+
+{ #category : 'rendering' }
+OPErdTransitionShape >> syncTotalControlPoints [
+
+	| points |
+	points := self roassalShape controlPoints.
+	points size < 2 ifTrue: [ ^ self ].
+	total controlPoints: points copy.
+	total signalUpdate
 ]
 
 { #category : 'accessing' }
@@ -107,9 +116,7 @@ OPErdTransitionShape >> total [
 OPErdTransitionShape >> updateOwnRenderFromTheme [
 
 	self updateStrokeColorFromTheme.
-	total color: (self modelElement isTotal
-			 ifTrue: [ self diagramTheme inkColor ]
-			 ifFalse: [ Color transparent ]).
+	self updateTotalColor.
 	self modelElement isInheritance ifTrue: [ self roassalShape markerEnd: self inheritanceMarker ].
 	super updateOwnRenderFromTheme.
 	total signalUpdate
@@ -118,21 +125,44 @@ OPErdTransitionShape >> updateOwnRenderFromTheme [
 { #category : 'rendering' }
 OPErdTransitionShape >> updateRenderFromModel [
 
-	total color: (self modelElement isTotal
-			 ifTrue: [ self diagramTheme inkColor ]
-			 ifFalse: [ Color transparent ]).
+	self updateTotalStrokeWidth.
+	self updateTotalColor.
 	self roassalShape markerEnd: (self modelElement isInheritance
 			 ifTrue: [ self inheritanceMarker ]
 			 ifFalse: [ self inheritanceMarkerNil ]).
-	total basicTranslateBy: 2.
 	self roassalShape update.
-	total update.
+	self syncTotalControlPoints.
 	super updateRenderFromModel.
 	roassalShape signalUpdate
+]
+
+{ #category : 'rendering' }
+OPErdTransitionShape >> updateRenderFromSelf [
+
+	self isRendered ifFalse: [ ^ self ].
+	super updateRenderFromSelf.
+	self syncTotalControlPoints
 ]
 
 { #category : 'rendering' }
 OPErdTransitionShape >> updateStrokeColorFromTheme [
 
 	self roassalShape color: self diagramTheme inkColor
+]
+
+{ #category : 'rendering' }
+OPErdTransitionShape >> updateTotalColor [
+
+	total color: (self modelElement isTotal
+			 ifTrue: [ self diagramTheme canvasColor ]
+			 ifFalse: [ Color transparent ])
+]
+
+{ #category : 'rendering' }
+OPErdTransitionShape >> updateTotalStrokeWidth [
+
+	self withBaseAppearanceUpdateDo: [
+			self roassalShape width: (self modelElement isTotal
+					 ifTrue: [ 5 ]
+					 ifFalse: [ 1 ]) ]
 ]

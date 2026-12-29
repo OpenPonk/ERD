@@ -84,7 +84,6 @@ OPErdEntityShape >> updateRenderFromModel [
 			 ifFalse: [ Color transparent ]).
 	weak height: self roassalShape height - 7.
 	weak width: self roassalShape width - 7.
-	self roassalShape width: self roassalShape height * 1.4.
 	super updateRenderFromModel.
 	roassalShape signalUpdate
 ]

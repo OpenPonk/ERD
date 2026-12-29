@@ -228,15 +228,12 @@ OPErdViewModelFormTest >> testEntityViewModelValidationAndValidSources [
 	self deny: (regularViewModel sourceIsValid: attributeModel) description: 'Regular entity sourceIsValid: must reject attribute'.
 
 	self
-		assert: (weakViewModel sourceIsValid: attributeModel)
-		description: 'Weak entity should accept attribute as regular transition source'.
-	self
-		assert: (weakViewModel sourceIsValid: extensionModel)
-		description: 'Weak entity should accept extension as regular transition source'.
-	self
-		deny: (weakViewModel sourceIsValid: relationModel)
-		description: 'Weak entity must reject relation as regular transition source'.
-	self deny: (weakViewModel sourceIsValid: otherEntity) description: 'Weak entity sourceIsValid: must reject entity'
+		assert: (weakViewModel sourceIsValid: otherEntity)
+		description: 'Weak entity should accept another entity as inheritance source'.
+	self deny: (weakViewModel sourceIsValid: weakEntity) description: 'Weak entity must reject itself as source'.
+	self deny: (weakViewModel sourceIsValid: attributeModel) description: 'Weak entity sourceIsValid: must reject attribute'.
+	self deny: (weakViewModel sourceIsValid: extensionModel) description: 'Weak entity sourceIsValid: must reject extension'.
+	self deny: (weakViewModel sourceIsValid: relationModel) description: 'Weak entity sourceIsValid: must reject relation'
 ]
 
 { #category : 'tests' }
@@ -286,6 +283,22 @@ OPErdViewModelFormTest >> testExtensionsViewModelFormBindingsAndUndo [
 	undoManager redo.
 	self assert: model isUnion description: 'Redoing union must restore isUnion'.
 	self deny: model isDisjoint description: 'Redoing union must clear isDisjoint'
+]
+
+{ #category : 'tests' }
+OPErdViewModelFormTest >> testNodeViewModelChildrenModelsDeduplicatesSelfLoops [
+
+	| erdModel entityModel selfLoop entityViewModel |
+	erdModel := OPErd new.
+	entityModel := OPErdEntity named: 'Employee'.
+	selfLoop := OPErdTransition from: entityModel to: entityModel.
+	erdModel addAll: {
+			entityModel.
+			selfLoop }.
+
+	entityViewModel := OPErdEntityViewModel new model: entityModel.
+	self assertCollection: entityViewModel childrenModels hasSameElements: { selfLoop }.
+	self assert: entityViewModel childrenModels size equals: 1
 ]
 
 { #category : 'tests' }

@@ -29,16 +29,11 @@ OPErdEntityController >> canBeSourceFor: aController [
 { #category : 'connecting' }
 OPErdEntityController >> canBeTargetFor: aController [
 
-	^ aController class == OPErdInheritanceTransitionController
-		  ifTrue: [ self viewModel sourceIsValid: aController source model ]
-		  ifFalse: [
-				  aController class == OPErdTotalTransitionController
-					  ifTrue: [
-							  aController source model class == OPErdRelation
-								  ifTrue: [ aController source model isIdentifying not ]
-								  ifFalse: [ aController source model class == OPErdExtensions ] ]
-					  ifFalse: [
-							  aController class == OPErdTransitionController
-								  ifTrue: [ self viewModel validSources includes: aController source model class ]
-								  ifFalse: [ false ] ] ]
+	aController class == OPErdInheritanceTransitionController ifTrue: [ ^ self viewModel sourceIsValid: aController source model ].
+	aController class == OPErdTotalTransitionController ifTrue: [
+			aController source modelClass == OPErdRelation ifTrue: [
+				^ self model isWeak or: [ aController source model isNotNil and: [ aController source model isIdentifying not ] ] ].
+			^ aController source modelClass == OPErdExtensions ].
+	aController class == OPErdTransitionController ifTrue: [ ^ self viewModel validSources includes: aController source model class ].
+	^ false
 ]

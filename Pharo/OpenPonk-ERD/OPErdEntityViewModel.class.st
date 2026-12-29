@@ -30,12 +30,8 @@ OPErdEntityViewModel >> icon [
 
 { #category : 'testing' }
 OPErdEntityViewModel >> sourceIsValid: aModel [
-	self model isWeak ifTrue: [
-		(aModel class == self model class) ifTrue: [ ^ false ] ifFalse: [ ^ self validSources includes: aModel class ]
-	].
-	(aModel class == self model class)
-		ifTrue: [ ^ aModel uuid ~~ self model uuid ]
-		ifFalse: [ ^ false ]
+
+	^ aModel class == self model class and: [ aModel uuid ~~ self model uuid ]
 ]
 
 { #category : 'accessing - DirectedRelationship' }

@@ -65,24 +65,27 @@ OPErdExtensionsShape >> updateDetailsFromTheme [
 
 { #category : 'updating' }
 OPErdExtensionsShape >> updateLabel [
+
+	| referenceDimension |
+	referenceDimension := self roassalShape width min: self roassalShape height.
 	label
-		height: (self roassalShape height / 4);
-		width: (self roassalShape width).
-	((self roassalShape height \\ 10) <= 1)
-		ifTrue: [ label fontSize: (self roassalShape width / 4) ]
+		height: self roassalShape height / 4;
+		width: self roassalShape width.
+	self roassalShape height \\ 10 <= 1 ifTrue: [ label fontSize: referenceDimension / 4 ]
 ]
 
 { #category : 'rendering' }
 OPErdExtensionsShape >> updateRenderFromModel [
-	
-	(self modelElement isUnion
-			 ifTrue: [ label text: 'U'. ]
-			 ifFalse: [ self modelElement isDisjoint
-								ifTrue: [ label text: 'd'.]
-								ifFalse: [ self modelElement isOverlapping
-												ifTrue: [ label text: 'O'. ]
-												ifFalse: [ label text: self modelElement name ] ] ]).
-	self roassalShape width: (self roassalShape height).
+
+	label text: (self modelElement isUnion
+			 ifTrue: [ 'U' ]
+			 ifFalse: [
+					 self modelElement isDisjoint
+						 ifTrue: [ 'd' ]
+						 ifFalse: [
+								 self modelElement isOverlapping
+									 ifTrue: [ 'O' ]
+									 ifFalse: [ self modelElement name ] ] ]).
 	self updateDetails.
 	super updateRenderFromModel.
 	roassalShape signalUpdate

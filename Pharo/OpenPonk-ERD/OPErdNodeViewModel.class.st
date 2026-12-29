@@ -45,7 +45,12 @@ OPErdNodeViewModel class >> mutuallyExclusiveCommandFor: aCommand exclusivePrope
 ]
 
 { #category : 'accessing' }
-OPErdNodeViewModel >> childrenModels [ ^ self model outgoing asArray , self model incoming asArray
+OPErdNodeViewModel >> childrenModels [
+
+	^ (self model outgoing asOrderedCollection
+		   addAll: self model incoming;
+		   removeDuplicates;
+		   yourself) asArray
 ]
 
 { #category : 'accessing' }

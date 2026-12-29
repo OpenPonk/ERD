@@ -170,6 +170,24 @@ OPErdEntityControllerTest >> testCanBeTargetFor [
 ]
 
 { #category : 'tests' }
+OPErdEntityControllerTest >> testEntityShapePreservesHorizontalResizeAndSyncsWeakBorder [
+
+	| canvas entityModel entityShape weakBorderShape |
+	canvas := RSCanvas new.
+	entityModel := (OPErdEntity named: 'OrderLineItem')
+		               beWeak;
+		               yourself.
+	entityShape := OPErdEntityShape forModelElement: entityModel.
+	entityShape renderIn: canvas.
+
+	entityShape roassalShape extent: 200 @ 50.
+	weakBorderShape := entityShape attachedShapes second.
+
+	self assert: entityShape roassalShape extent equals: 200 @ 50.
+	self assert: weakBorderShape extent equals: 193 @ 43
+]
+
+{ #category : 'tests' }
 OPErdEntityControllerTest >> testUnhookDiagramElementResetsAdornmentCreationBlock [
 
 	| shape builder |
@@ -185,4 +203,55 @@ OPErdEntityControllerTest >> testUnhookDiagramElementResetsAdornmentCreationBloc
 	controller diagramElement: OPNoShape instance.
 	controller unhookDiagramElement.
 	self deny: controller diagramElement exists description: 'Unhooking with OPNoShape must leave diagramElement non-existent'
+]
+
+{ #category : 'tests' }
+OPErdEntityControllerTest >> testWeakEntityViaFactoryControllerMatchesWeakConnectionRules [
+
+	| otherEntityController regularRelationController identifyingRelationController attributeController extensionController weakViaFactoryController |
+	self prepareToShow.
+	otherEntityController := self showNewModelInDiagram: (OPErdEntity named: 'Order').
+	regularRelationController := self showNewModelInDiagram: (OPErdRelation named: 'places').
+	identifyingRelationController := self showNewModelInDiagram: ((OPErdRelation named: 'contains')
+			                                  beIdentifying;
+			                                  yourself).
+	attributeController := self showNewModelInDiagram: (OPErdAttribute named: 'name').
+	extensionController := self showNewModelInDiagram: (OPErdExtensions named: 'ISA').
+	weakViaFactoryController := self showNewModelInDiagram: ((OPErdEntity named: 'Item')
+			                             beWeak;
+			                             yourself).
+
+	self assert: weakViaFactoryController class identicalTo: OPErdEntityController.
+	self
+		assert:
+		(weakViaFactoryController canBeTargetFor: (self connection: OPErdTotalTransitionController from: identifyingRelationController))
+		description: 'Reopened weak entity must accept total transition from identifying relation'.
+	self
+		assert:
+		(weakViaFactoryController canBeTargetFor: (self connection: OPErdTotalTransitionController from: regularRelationController))
+		description: 'Reopened weak entity must accept total transition from regular relation'.
+	self
+		assert: (weakViaFactoryController canBeTargetFor: (self connection: OPErdTotalTransitionController from: extensionController))
+		description: 'Reopened weak entity must accept total transition from extension'.
+	self
+		assert:
+		(weakViaFactoryController canBeTargetFor: (self connection: OPErdInheritanceTransitionController from: otherEntityController))
+		description: 'Reopened weak entity must accept inheritance transition from another entity'.
+	self
+		deny:
+		(weakViaFactoryController canBeTargetFor: (self connection: OPErdInheritanceTransitionController from: weakViaFactoryController))
+		description: 'Reopened weak entity must reject inheritance self-loop'.
+	self
+		deny:
+		(weakViaFactoryController canBeTargetFor: (self connection: OPErdInheritanceTransitionController from: attributeController))
+		description: 'Reopened weak entity must reject inheritance transition from attribute'.
+	self
+		deny:
+		(weakViaFactoryController canBeTargetFor: (self connection: OPErdInheritanceTransitionController from: extensionController))
+		description: 'Reopened weak entity must reject inheritance transition from extension'.
+
+	controller model beWeak.
+	self
+		assert: (controller canBeTargetFor: (self connection: OPErdTotalTransitionController from: identifyingRelationController))
+		description: 'Entity toggled to weak must immediately accept total transition from identifying relation'
 ]

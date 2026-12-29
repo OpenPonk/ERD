@@ -10,6 +10,22 @@ Class {
 }
 
 { #category : 'tests' }
+OPErdExtensionsShapeTest >> testHorizontalResizePreservesWidthAndKeepsLabelProportional [
+
+	| canvas extensionModel extensionShape labelShape |
+	canvas := RSCanvas new.
+	extensionModel := OPErdExtensions named: 'Custom State'.
+	extensionShape := OPErdExtensionsShape forModelElement: extensionModel.
+	extensionShape renderIn: canvas.
+	labelShape := extensionShape attachedShapes first.
+
+	extensionShape roassalShape extent: 120 @ 50.
+
+	self assert: extensionShape roassalShape extent equals: 120 @ 50.
+	self assert: labelShape fontSize equals: 50 / 4
+]
+
+{ #category : 'tests' }
 OPErdExtensionsShapeTest >> testRemoveRenderCleansUpLabelFromCanvas [
 
 	| canvas extensionModel extensionShape |
@@ -35,9 +51,9 @@ OPErdExtensionsShapeTest >> testUpdateLabelAdjustsFontSizeWhenHeightRemainderAtM
 	extensionShape renderIn: canvas.
 	labelShape := extensionShape attachedShapes first.
 
-	extensionShape roassalShape height: 50.
+	extensionShape roassalShape extent: 50 @ 50.
 	extensionShape updateRenderFromModel.
-	self assert: extensionShape roassalShape width equals: 50.
+	self assert: extensionShape roassalShape extent equals: 50 @ 50.
 	self assert: labelShape fontSize equals: 50 / 4
 ]
 
